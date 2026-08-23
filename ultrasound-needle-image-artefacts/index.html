@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Needle-image artefacts during ultrasound-guided sampling</title>
+<!-- Clinical and visual wording approved by Daniel Richmond on 23 August 2026. -->
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #11161f;
+    --panel-2: #161d28;
+    --border: #1f2a3a;
+    --text: #d4e0ef;
+    --text-dim: #7a8da3;
+    --accent: #5bc0eb;
+    --gold: #fcd34d;
+    --coral: #e87461;
+    --coral-bg: rgba(232, 116, 97, 0.12);
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.07);
+    --ghost: #a78bfa;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; overflow-x: hidden; }
+  html, body { width: 100%; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  body { padding: 24px 20px 32px; background: radial-gradient(ellipse at top, rgba(91,192,235,0.04), transparent 60%), var(--bg); }
+  .container { width: 100%; max-width: 1400px; min-width: 0; margin: 0 auto; }
+
+  header { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+           display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .header-content { flex: 1; min-width: 0; }
+  .brand-logo { width: 104px; height: 104px; border-radius: 4px; flex-shrink: 0; }
+  .eyebrow { color: var(--text-dim); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { color: var(--accent); font-size: 24px; font-weight: 600; letter-spacing: 0.3px; margin-bottom: 6px; }
+  .subtitle { color: var(--text-dim); font-size: 14px; font-style: italic; }
+
+  .mode-row { min-width: 0; display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .mode-btn { min-height: 44px; background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 9px 16px; border-radius: 4px; cursor: pointer; font-family: var(--font); font-size: 13px; font-weight: 500; letter-spacing: 0.3px; transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease; }
+  .mode-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mode-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  .mode-btn.reference.active { background: var(--green); border-color: var(--green); }
+  .mode-btn.refraction.active { background: var(--coral); border-color: var(--coral); }
+  .mode-btn.bayonet.active { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+  .mode-btn.sidelobe.active { background: var(--ghost); border-color: var(--ghost); }
+  .reset-btn { min-height: 44px; margin-left: auto; background: var(--panel); border: 1px solid var(--border); color: var(--text-dim); padding: 9px 16px; border-radius: 4px; cursor: pointer; font-family: var(--font); font-size: 13px; }
+  .reset-btn:hover { border-color: var(--coral); color: var(--coral); }
+
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 14px; font-size: 12px; color: var(--text-dim); }
+  .legend-item { display: flex; align-items: center; gap: 7px; }
+  .legend-swatch { width: 11px; height: 11px; border-radius: 50%; }
+  .legend-line { width: 16px; height: 2px; }
+
+  .panes { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .pane { min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .pane-header { background: var(--panel-2); padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .pane-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; font-weight: 700; }
+  .pane-title.truth { color: var(--green); }
+  .pane-title.screen { color: var(--accent); }
+  .pane-subtitle { font-size: 11px; color: var(--text-dim); }
+
+  canvas { display: block; width: 100%; max-width: 100%; height: 540px; background: #0a0e14; cursor: grab; touch-action: none; }
+  canvas.dragging { cursor: grabbing; }
+  .screen-canvas { cursor: default; }
+
+  .verdict-row { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .verdict { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--text-dim); border-radius: 4px; padding: 12px 16px; font-size: 13px; }
+  .verdict.on-target { border-left-color: var(--green); background: var(--green-bg); }
+  .verdict.off-target { border-left-color: var(--coral); background: var(--coral-bg); }
+  .verdict-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); font-weight: 600; margin-bottom: 4px; }
+  .verdict-value { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 16px; font-weight: 700; }
+  .verdict.on-target .verdict-value { color: var(--green); }
+  .verdict.off-target .verdict-value { color: var(--coral); }
+  .verdict-sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+
+  .annotation { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: 4px; font-size: 13.5px; line-height: 1.6; margin-bottom: 12px; color: var(--text); transition: border-left-color 0.3s ease; }
+  .annotation.warning { border-left-color: var(--coral); background: var(--coral-bg); }
+  .annotation.success { border-left-color: var(--green); background: var(--green-bg); }
+  .annotation strong { color: var(--accent); }
+  .annotation.warning strong { color: var(--coral); }
+  .annotation.success strong { color: var(--green); }
+  .verify { color: var(--gold); font-weight: 600; }
+
+  .hint { background: var(--panel); border: 1px dashed var(--border); padding: 10px 14px; border-radius: 4px; font-size: 12px; color: var(--text-dim); margin-bottom: 16px; text-align: center; }
+  .hint strong { color: var(--accent); }
+
+  .position-controls { min-width: 0; display: grid; grid-template-columns: auto repeat(2, minmax(220px, 1fr)); gap: 10px; margin-bottom: 16px; align-items: stretch; }
+  .point-selector, .position-control { min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 10px 12px; }
+  .point-selector { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .control-label { color: var(--text-dim); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+  .point-btn { min-height: 44px; background: transparent; border: 1px solid #34465f; color: var(--text-dim); border-radius: 3px; padding: 7px 10px; cursor: pointer; }
+  .point-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
+  .position-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 12px; align-items: center; }
+  .position-control label { grid-column: 1 / -1; }
+  .position-slider { width: 100%; min-width: 0; accent-color: var(--accent); }
+  .position-output { min-width: 42px; color: var(--accent); font: 600 12px ui-monospace, 'SF Mono', Menlo, monospace; text-align: right; }
+  .mode-btn:focus-visible, .reset-btn:focus-visible, .point-btn:focus-visible, .position-slider:focus-visible, canvas:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  footer { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 11px; line-height: 1.6; }
+  footer strong { color: var(--text); }
+
+  @media (max-width: 900px) {
+    .panes, .verdict-row { grid-template-columns: minmax(0, 1fr); }
+    .position-controls { grid-template-columns: minmax(0, 1fr); }
+    canvas { height: 420px; }
+    h1 { font-size: 20px; }
+    .brand-logo { width: 88px; height: 88px; }
+  }
+  @media (max-width: 560px) {
+    body { padding: 16px 12px 24px; }
+    header { gap: 10px; }
+    .brand-logo { width: 68px; height: 68px; }
+    .mode-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .mode-btn, .reset-btn { width: 100%; margin-left: 0; }
+    .pane-header { align-items: flex-start; gap: 6px; flex-direction: column; }
+    canvas { height: 390px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .mode-btn, .annotation { transition: none; } }
+</style>
+</head>
+<body>
+<main class="container">
+
+  <header>
+    <div class="header-content">
+      <div class="eyebrow">Vet Detective · Ultrasound physics teaching guide</div>
+      <h1>Needle-Image Artefacts During Ultrasound-Guided Sampling</h1>
+      <div class="subtitle">A simplified comparison of physical needle position and reconstructed B-mode appearance. This is an artefact-recognition aid, not a fine-needle aspiration procedure simulator.</div>
+    </div>
+    <img class="brand-logo" src="data:image/png;base64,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" alt="Vet Detective">
+  </header>
+
+  <div class="mode-row" role="group" aria-label="Illustrated needle-image conditions">
+    <button class="mode-btn reference active" type="button" aria-pressed="true" data-mode="reference">1. Alignment reference</button>
+    <button class="mode-btn refraction" type="button" aria-pressed="false" data-mode="refraction">2. Refraction example</button>
+    <button class="mode-btn bayonet" type="button" aria-pressed="false" data-mode="bayonet">3. Speed-displacement example</button>
+    <button class="mode-btn sidelobe" type="button" aria-pressed="false" data-mode="sidelobe">4. Lobe and beam-width ghosting</button>
+    <button class="reset-btn" type="button" id="resetBtn">Reset illustration</button>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-swatch" style="background:#22c55e;box-shadow:0 0 8px #22c55e"></span>Physical-model needle tip</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#5bc0eb"></span>Displayed needle echo</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#fcd34d"></span>Target lesion</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#a78bfa"></span>Additional displayed echo</div>
+  </div>
+
+  <div class="hint" id="hint"><strong>Explore the reconstruction:</strong> drag either circled point in the physical-model pane, or use the accessible position controls below. This changes an illustration only.</div>
+
+  <div class="position-controls" aria-label="Accessible illustrated needle position controls">
+    <div class="point-selector" role="group" aria-label="Point to adjust">
+      <span class="control-label">Adjust</span>
+      <button class="point-btn active" type="button" aria-pressed="true" data-point="tip">Needle tip</button>
+      <button class="point-btn" type="button" aria-pressed="false" data-point="handle">Entry point</button>
+    </div>
+    <div class="position-control">
+      <label class="control-label" for="posX">Horizontal position</label>
+      <input class="position-slider" id="posX" type="range" min="0" max="100" value="51" aria-describedby="posXOut">
+      <output class="position-output" id="posXOut" for="posX">51%</output>
+    </div>
+    <div class="position-control">
+      <label class="control-label" for="posY">Illustrated depth</label>
+      <input class="position-slider" id="posY" type="range" min="0" max="100" value="61" aria-describedby="posYOut">
+      <output class="position-output" id="posYOut" for="posY">61%</output>
+    </div>
+    <span class="sr-only" id="interactionStatus" role="status" aria-live="polite">Needle tip selected.</span>
+  </div>
+
+  <div class="panes">
+    <div class="pane">
+      <div class="pane-header">
+        <span class="pane-title truth">Physical model</span>
+        <span class="pane-subtitle">Illustrated needle and target relationship</span>
+      </div>
+      <canvas id="realityCanvas" width="800" height="540" tabindex="0" role="img" aria-describedby="hint" aria-label="Interactive physical-model pane showing an illustrated needle, target and tissue interface">Your browser does not support this interactive teaching diagram.</canvas>
+    </div>
+    <div class="pane">
+      <div class="pane-header">
+        <span class="pane-title screen">Simplified reconstructed image</span>
+        <span class="pane-subtitle">Artefact magnitude deliberately exaggerated</span>
+      </div>
+      <canvas id="screenCanvas" class="screen-canvas" width="800" height="540" role="img" aria-label="Simplified B-mode reconstruction showing the apparent needle relationship for the selected artefact example">Your browser does not support this teaching diagram.</canvas>
+    </div>
+  </div>
+
+  <div class="verdict-row">
+    <div class="verdict" id="screenVerdict">
+      <div class="verdict-label">Reconstructed relationship</div>
+      <div class="verdict-value" id="screenVerdictValue">Position the illustration to begin</div>
+      <div class="verdict-sub" id="screenVerdictSub">Apparent separation in illustrated units</div>
+    </div>
+    <div class="verdict" id="realityVerdict">
+      <div class="verdict-label">Physical-model relationship</div>
+      <div class="verdict-value" id="realityVerdictValue">Not calculated</div>
+      <div class="verdict-sub" id="realityVerdictSub">Physical separation in illustrated units</div>
+    </div>
+  </div>
+
+  <div class="annotation" id="annotation">
+    <strong>Alignment reference:</strong> This mode adds no displacement to the reconstructed needle in the model. It is not an artefact-free real scan. Actual needle images remain affected by beam width, resolution, insonation angle, reverberation and whether the needle remains in the imaging plane.
+  </div>
+
+  <div class="annotation warning" id="warningAnnotation" style="display:none;">
+    <strong id="warningTitle">Interpretation boundary:</strong> <span id="warningBody"></span>
+  </div>
+
+  <div class="annotation success">
+    <strong>Needle-tip safety rule:</strong> If the tip is not clearly identified, stop advancing. Reacquire continuous real-time visualisation of the tip, target and relevant surrounding structures before proceeding. The end of a partial shaft or a single echogenic dot may not be the tip. Appropriate transducer translation, rotation, heel-toe adjustment and an orthogonal view can help a trained operator restore confidence.<br><br>
+    Small non-advancing needle movement may improve conspicuity, but movement alone does not prove the tip is within the target. Do not advance merely to discover which echo moves.
+  </div>
+
+  <div class="annotation warning">
+    <strong>Procedure boundary:</strong> Ultrasound-guided fine-needle aspiration is an invasive veterinary procedure. The indication, expected diagnostic value, patient stability, bleeding risk, restraint or sedation, aseptic approach, trajectory around vessels and other structures, sample handling and post-procedure monitoring require patient-specific veterinary assessment. This guide does not teach those decisions or replace supervised practical training.
+  </div>
+
+  <footer>
+    <strong>Educational illustration only:</strong> This is not procedural or diagnostic guidance. Apparent displacement and target boundaries use uncalibrated illustrated units, not millimetres. Artefact magnitude is amplified and the refraction, propagation-speed and lobe/beam-width models are qualitative rather than quantitative. Real needle visibility also depends on imaging plane, insonation angle, beam width, focal position, transducer and needle design, settings, tissue and operator technique. Use only as a conceptual artefact-recognition aid.
+  </footer>
+
+</main>
+
+<script>
+(function() {
+  'use strict';
+
+  const realityCanvas = document.getElementById('realityCanvas');
+  const screenCanvas = document.getElementById('screenCanvas');
+  const rCtx = realityCanvas.getContext('2d');
+  const sCtx = screenCanvas.getContext('2d');
+
+  function syncSize(canvas, ctx) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const cssW = rect.width > 10 ? rect.width : (canvas.parentElement.clientWidth || 700);
+    const cssH = rect.height > 10 ? rect.height : 540;
+    const tW = Math.max(1, Math.floor(cssW * dpr));
+    const tH = Math.max(1, Math.floor(cssH * dpr));
+    if (canvas.width !== tW || canvas.height !== tH) {
+      canvas.width = tW; canvas.height = tH;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    return { w: cssW, h: cssH };
+  }
+
+  // ----------------------------------------------------------
+  // State
+  // ----------------------------------------------------------
+  let mode = 'reference';
+  let needleHandle = null;
+  let needleTip = null;
+  let dragging = null;
+  let selectedPoint = 'tip';
+  let dragOffset = { x: 0, y: 0 };
+
+  function stableNoise(index, salt) {
+    const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+    return value - Math.floor(value);
+  }
+
+  function getScene(w, h) {
+    const probeY = 50;
+    const probeW = w * 0.78;
+    const probeX1 = (w - probeW) / 2;
+    const probeX2 = probeX1 + probeW;
+    const targetCX = w * 0.55;
+    const targetCY = h * 0.62;
+    const targetR = 24;
+    return { probeY, probeX1, probeX2, probeW, targetCX, targetCY, targetR, w, h };
+  }
+
+  function initNeedle(w, h) {
+    const s = getScene(w, h);
+    needleHandle = { x: w * 0.10, y: s.probeY + 10 };
+    needleTip = { x: s.targetCX - 25, y: s.targetCY - 5 };
+  }
+
+  // ----------------------------------------------------------
+  // Artefact transformations
+  // ----------------------------------------------------------
+  function getApparentNeedle(real, scene) {
+    const none = { handle: real.handle, tip: real.tip, isBent: false, midKink: null, kinkStep: 0, ghostTip: null, ghostHandle: null };
+
+    if (mode === 'reference') return none;
+
+    if (mode === 'refraction') {
+      // Qualitative refraction teaching example only. The model adds a
+      // deliberately exaggerated lateral displacement beyond an interface;
+      // it is not a quantitative Snell's-law calculation.
+      const edgeX = scene.w * 0.50;
+      const edgeYTop = scene.h * 0.40;
+      const edgeYBot = scene.h * 0.78;
+      const tipPastEdge = real.tip.x > edgeX && real.tip.y > edgeYTop && real.tip.y < edgeYBot;
+      let apparentTip = { x: real.tip.x, y: real.tip.y };
+      if (tipPastEdge) {
+        const depthIntoEdge = real.tip.x - edgeX;
+        const shift = Math.min(28, depthIntoEdge * 0.45);
+        apparentTip = { x: real.tip.x - shift, y: real.tip.y - 3 };
+      }
+      return { handle: real.handle, tip: apparentTip, isBent: false, midKink: null, kinkStep: 0, ghostTip: null, ghostHandle: null };
+    }
+
+    if (mode === 'bayonet') {
+      // Propagation-speed teaching example. A slower-than-assumed portion of
+      // the path is represented as a deeper displayed segment. Direction and
+      // magnitude are model-specific and not a quantitative tissue simulation.
+      const interfaceY = scene.h * 0.45;
+      const dx = real.tip.x - real.handle.x;
+      const dy = real.tip.y - real.handle.y;
+      if (real.tip.y > interfaceY && real.handle.y < interfaceY && Math.abs(dy) > 1) {
+        const tCross = (interfaceY - real.handle.y) / dy;
+        const crossX = real.handle.x + dx * tCross;
+        const step = 20;   // axial (depth) displacement of the deep segment
+        const apparentDeepTip = { x: real.tip.x, y: real.tip.y + step };
+        return {
+          handle: real.handle,
+          tip: apparentDeepTip,
+          isBent: true,
+          midKink: { x: crossX, y: interfaceY },
+          kinkStep: step,
+          ghostTip: null, ghostHandle: null
+        };
+      }
+      return none;
+    }
+
+    if (mode === 'sidelobe') {
+      const dx = real.tip.x - real.handle.x;
+      const dy = real.tip.y - real.handle.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 5) return none;
+      const px = -dy / len;
+      const py = dx / len;
+      const ghostOffset = 30;
+      const ghostTip = { x: real.tip.x + px * ghostOffset, y: real.tip.y + py * ghostOffset };
+      const ghostHandle = { x: real.handle.x + px * ghostOffset * 0.4, y: real.handle.y + py * ghostOffset * 0.4 };
+      return { handle: real.handle, tip: real.tip, isBent: false, midKink: null, kinkStep: 0, ghostTip, ghostHandle };
+    }
+
+    return none;
+  }
+
+  // ----------------------------------------------------------
+  // Reality pane
+  // ----------------------------------------------------------
+  function drawReality() {
+    const dims = syncSize(realityCanvas, rCtx);
+    const w = dims.w, h = dims.h;
+    const s = getScene(w, h);
+
+    rCtx.fillStyle = '#0a0e14';
+    rCtx.fillRect(0, 0, w, h);
+
+    const tg = rCtx.createLinearGradient(0, s.probeY, 0, h);
+    tg.addColorStop(0, 'rgba(120, 90, 65, 0.25)');
+    tg.addColorStop(0.5, 'rgba(94, 74, 58, 0.16)');
+    tg.addColorStop(1, 'rgba(60, 48, 38, 0.08)');
+    rCtx.fillStyle = tg;
+    rCtx.fillRect(0, s.probeY, w, h - s.probeY);
+
+    rCtx.fillStyle = 'rgba(140, 115, 90, 0.06)';
+    for (let i = 0; i < 220; i++) {
+      const x = (i * 53.7 + 11) % w;
+      const y = s.probeY + ((i * 91.3 + 7) % (h - s.probeY - 8));
+      rCtx.fillRect(x, y, 1.5, 1.5);
+    }
+
+    drawModeFeatures(rCtx, s, true);
+    drawProbe(rCtx, s.probeX1, s.probeX2, s.probeY);
+    drawTarget(rCtx, s.targetCX, s.targetCY, s.targetR, '#fcd34d', 'TARGET LESION');
+    drawNeedle(rCtx, needleHandle, needleTip, '#22c55e', 'PHYSICAL MODEL NEEDLE', true);
+    drawDragHandle(rCtx, needleTip, '#22c55e');
+    drawDragHandle(rCtx, needleHandle, '#5bc0eb');
+
+    const realDist = Math.hypot(needleTip.x - s.targetCX, needleTip.y - s.targetCY);
+    if (realDist < s.targetR) {
+      rCtx.strokeStyle = '#22c55e';
+      rCtx.lineWidth = 3;
+      rCtx.setLineDash([5, 5]);
+      rCtx.beginPath();
+      rCtx.arc(s.targetCX, s.targetCY, s.targetR + 10, 0, Math.PI * 2);
+      rCtx.stroke();
+      rCtx.setLineDash([]);
+    }
+  }
+
+  // ----------------------------------------------------------
+  // Screen pane
+  // ----------------------------------------------------------
+  function drawScreen() {
+    const dims = syncSize(screenCanvas, sCtx);
+    const w = dims.w, h = dims.h;
+    const s = getScene(w, h);
+
+    sCtx.fillStyle = '#000000';
+    sCtx.fillRect(0, 0, w, h);
+
+    const fanX1 = w * 0.04;
+    const fanX2 = w * 0.96;
+    const fanW = fanX2 - fanX1;
+    const fanTop = 28;
+    const fanBot = h - 22;
+    sCtx.fillStyle = '#1c2535';
+    sCtx.fillRect(fanX1 - 6, fanTop - 16, fanW + 12, 14);
+    sCtx.fillStyle = '#5bc0eb';
+    sCtx.fillRect(fanX1, fanTop - 3, fanW, 3);
+
+    sCtx.save();
+    sCtx.beginPath();
+    sCtx.rect(fanX1, fanTop, fanW, fanBot - fanTop);
+    sCtx.clip();
+
+    for (let i = 0; i < 1400; i++) {
+      const x = fanX1 + stableNoise(i, 1) * fanW;
+      const y = fanTop + stableNoise(i, 2) * (fanBot - fanTop);
+      const depthFrac = (y - fanTop) / (fanBot - fanTop);
+      const intensity = (40 + stableNoise(i, 3) * 55) * (1 - depthFrac * 0.25);
+      const v = Math.floor(intensity);
+      sCtx.fillStyle = `rgb(${v},${v},${v})`;
+      sCtx.fillRect(x, y, 1, 1);
+    }
+
+    drawModeFeatures(sCtx, s, false);
+    drawScreenTarget(sCtx, s.targetCX, s.targetCY, s.targetR);
+
+    const apparent = getApparentNeedle({ handle: needleHandle, tip: needleTip }, s);
+    drawApparentNeedle(sCtx, apparent);
+
+    sCtx.restore();
+
+    sCtx.strokeStyle = '#2a3a55';
+    sCtx.lineWidth = 1;
+    sCtx.strokeRect(fanX1, fanTop, fanW, fanBot - fanTop);
+
+    sCtx.font = '700 11px ' + getComputedStyle(document.body).fontFamily;
+    sCtx.textAlign = 'right';
+    sCtx.fillStyle = modeColour();
+    sCtx.fillText(modeLabel().toUpperCase(), fanX2 - 6, fanBot + 16);
+  }
+
+  function modeColour() {
+    return { reference: '#22c55e', refraction: '#e87461', bayonet: '#fcd34d', sidelobe: '#a78bfa' }[mode];
+  }
+  function modeLabel() {
+    return { reference: 'Alignment reference', refraction: 'Refraction example', bayonet: 'Speed-displacement example', sidelobe: 'Lobe and beam-width ghosting' }[mode];
+  }
+
+  // ----------------------------------------------------------
+  // Mode-specific tissue features — uses the ctx it is given
+  // ----------------------------------------------------------
+  function drawModeFeatures(ctx, s, isReality) {
+    if (mode === 'refraction') {
+      const edgeX = s.w * 0.50;
+      const edgeYTop = s.h * 0.40;
+      const edgeYBot = s.h * 0.78;
+      ctx.save();
+      ctx.fillStyle = isReality ? 'rgba(60, 100, 160, 0.18)' : 'rgba(15, 20, 35, 1)';
+      ctx.beginPath();
+      ctx.ellipse(edgeX + 60, (edgeYTop + edgeYBot) / 2, 80, (edgeYBot - edgeYTop) / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      if (isReality) {
+        ctx.strokeStyle = 'rgba(91, 192, 235, 0.5)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = '#5bc0eb';
+        ctx.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = 'center';
+        ctx.fillText('FLUID-FILLED STRUCTURE', edgeX + 60, edgeYTop - 6);
+        ctx.fillText('(refractive edge)', edgeX + 60, edgeYTop + 8);
+      } else {
+        ctx.strokeStyle = '#cccccc';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (mode === 'bayonet') {
+      const interfaceY = s.h * 0.45;
+      ctx.save();
+      if (isReality) {
+        const fatGrad = ctx.createLinearGradient(0, s.probeY, 0, interfaceY);
+        fatGrad.addColorStop(0, 'rgba(190, 165, 115, 0.25)');
+        fatGrad.addColorStop(1, 'rgba(190, 165, 115, 0.10)');
+        ctx.fillStyle = fatGrad;
+        ctx.fillRect(0, s.probeY, s.w, interfaceY - s.probeY);
+        ctx.fillStyle = 'rgba(190, 165, 115, 0.18)';
+        for (let i = 0; i < 80; i++) {
+          const x = (i * 53.7 + 11) % s.w;
+          const y = s.probeY + ((i * 91.3 + 7) % (interfaceY - s.probeY));
+          ctx.fillRect(x, y, 1.2, 1.2);
+        }
+        ctx.strokeStyle = 'rgba(252, 211, 77, 0.5)';
+        ctx.setLineDash([5, 5]);
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(0, interfaceY);
+        ctx.lineTo(s.w, interfaceY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#fcd34d';
+        ctx.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
+        ctx.textAlign = 'left';
+        ctx.fillText('ILLUSTRATED SLOWER-PROPAGATION LAYER', 12, s.probeY + 18);
+        ctx.fillText('ILLUSTRATED DEEP TISSUE', 12, interfaceY + 16);
+      } else {
+        ctx.strokeStyle = 'rgba(180, 180, 180, 0.5)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, interfaceY);
+        ctx.lineTo(s.w, interfaceY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (mode === 'sidelobe' && !isReality) {
+      ctx.save();
+      for (let i = 0; i < 80; i++) {
+        const x = s.w * 0.15 + stableNoise(i, 4) * s.w * 0.7;
+        const y = s.probeY + 50 + stableNoise(i, 5) * (s.h - s.probeY - 80);
+        const intensity = 100 + stableNoise(i, 6) * 100;
+        ctx.fillStyle = `rgba(${intensity}, ${intensity}, ${intensity}, 0.25)`;
+        ctx.fillRect(x, y, 1.5, 1.5);
+      }
+      ctx.restore();
+    }
+  }
+
+  // ----------------------------------------------------------
+  // Drawing helpers
+  // ----------------------------------------------------------
+  function drawProbe(ctx, x1, x2, y) {
+    ctx.fillStyle = '#1c2535';
+    ctx.fillRect(x1 - 10, y - 32, (x2 - x1) + 20, 32);
+    ctx.strokeStyle = '#3a4a65';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x1 - 10, y - 32, (x2 - x1) + 20, 32);
+    const grad = ctx.createLinearGradient(0, y - 5, 0, y + 1);
+    grad.addColorStop(0, '#5bc0eb');
+    grad.addColorStop(1, 'rgba(91, 192, 235, 0.1)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x1, y - 5, x2 - x1, 5);
+    ctx.fillStyle = '#7a8da3';
+    ctx.font = '600 9.5px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('TRANSDUCER', (x1 + x2) / 2, y - 38);
+  }
+
+  function drawTarget(ctx, cx, cy, r, colour, label) {
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = colour;
+    const grad = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, 0, cx, cy, r);
+    grad.addColorStop(0, colour);
+    grad.addColorStop(1, shade(colour, -50));
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    if (label) {
+      ctx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = 'center';
+      ctx.fillStyle = colour;
+      ctx.fillText(label, cx, cy + r + 16);
+    }
+  }
+
+  function drawScreenTarget(ctx, cx, cy, r) {
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = 'rgba(220, 220, 220, 0.5)';
+    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grad.addColorStop(0, 'rgba(70, 70, 70, 0.95)');
+    grad.addColorStop(0.7, 'rgba(45, 45, 45, 0.95)');
+    grad.addColorStop(1, 'rgba(180, 180, 180, 0.9)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = '#fcd34d';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 3]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawNeedle(ctx, handle, tip, colour, label, withShaft) {
+    if (withShaft) {
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = colour;
+      ctx.beginPath();
+      ctx.moveTo(handle.x, handle.y);
+      ctx.lineTo(tip.x, tip.y);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = colour;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(tip.x, tip.y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    const dx = tip.x - handle.x;
+    const dy = tip.y - handle.y;
+    const len = Math.hypot(dx, dy);
+    if (len > 5) {
+      const ux = dx / len, uy = dy / len;
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(tip.x - ux * 4 - uy * 4, tip.y - uy * 4 + ux * 4);
+      ctx.lineTo(tip.x, tip.y);
+      ctx.lineTo(tip.x - ux * 4 + uy * 4, tip.y - uy * 4 - ux * 4);
+      ctx.stroke();
+    }
+    if (label) {
+      ctx.font = '700 10px ' + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = colour;
+      ctx.fillText(label, tip.x + 14, tip.y - 8);
+    }
+  }
+
+  function drawApparentNeedle(ctx, apparent) {
+    if (apparent.isBent && apparent.midKink) {
+      // Bayonet: shallow segment true, then a STEP IN DEPTH, then the deep
+      // segment running parallel but displaced along the beam axis.
+      const k = apparent.midKink;
+      const step = apparent.kinkStep;
+
+      ctx.strokeStyle = '#5bc0eb';
+      ctx.lineWidth = 3;
+      ctx.lineCap = 'round';
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = '#5bc0eb';
+      // shallow segment
+      ctx.beginPath();
+      ctx.moveTo(apparent.handle.x, apparent.handle.y);
+      ctx.lineTo(k.x, k.y);
+      ctx.stroke();
+      // deep segment, offset in depth
+      ctx.beginPath();
+      ctx.moveTo(k.x, k.y + step);
+      ctx.lineTo(apparent.tip.x, apparent.tip.y);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // the step itself — dashed, this is the giveaway
+      ctx.strokeStyle = 'rgba(252, 211, 77, 0.9)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(k.x, k.y);
+      ctx.lineTo(k.x, k.y + step);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = '#5bc0eb';
+      ctx.fillStyle = '#5bc0eb';
+      ctx.beginPath();
+      ctx.arc(apparent.tip.x, apparent.tip.y, 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.font = '700 10px ' + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#5bc0eb';
+      ctx.fillText('DISPLAYED SEGMENT (deeper in this model)', apparent.tip.x + 12, apparent.tip.y - 8);
+      ctx.fillStyle = '#fcd34d';
+      ctx.font = '600 9px ' + getComputedStyle(document.body).fontFamily;
+      ctx.fillText('← apparent step in DEPTH at the boundary', k.x + 10, k.y + step / 2 + 3);
+    } else {
+      drawNeedle(ctx, apparent.handle, apparent.tip, '#5bc0eb', 'DISPLAYED NEEDLE ECHO', true);
+    }
+
+    if (apparent.ghostTip && apparent.ghostHandle) {
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = '#a78bfa';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.shadowBlur = 8;
+      ctx.shadowColor = '#a78bfa';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(apparent.ghostHandle.x, apparent.ghostHandle.y);
+      ctx.lineTo(apparent.ghostTip.x, apparent.ghostTip.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#a78bfa';
+      ctx.beginPath();
+      ctx.arc(apparent.ghostTip.x, apparent.ghostTip.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+      ctx.font = '700 10px ' + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#a78bfa';
+      ctx.fillText('ADDITIONAL DISPLAYED ECHO', apparent.ghostTip.x + 10, apparent.ghostTip.y - 8);
+    }
+  }
+
+  function drawDragHandle(ctx, pt, colour) {
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([2, 2]);
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function shade(hex, amt) {
+    const c = hex.replace('#', '');
+    const r = Math.max(0, Math.min(255, parseInt(c.slice(0, 2), 16) + amt));
+    const g = Math.max(0, Math.min(255, parseInt(c.slice(2, 4), 16) + amt));
+    const b = Math.max(0, Math.min(255, parseInt(c.slice(4, 6), 16) + amt));
+    return `rgb(${r}, ${g}, ${b})`;
+  }
+
+  // ----------------------------------------------------------
+  // Verdicts
+  // ----------------------------------------------------------
+  function updateVerdicts() {
+    const dims = realityCanvas.getBoundingClientRect();
+    const s = getScene(dims.width || 700, dims.height || 540);
+
+    const realDist = Math.hypot(needleTip.x - s.targetCX, needleTip.y - s.targetCY);
+    const realOnTarget = realDist < s.targetR;
+    const pixelsPerIllustratedUnit = (dims.height || 540) / 100;
+    const realSeparation = Math.max(0, realDist - s.targetR) / pixelsPerIllustratedUnit;
+
+    const apparent = getApparentNeedle({ handle: needleHandle, tip: needleTip }, s);
+    const apparentDist = Math.hypot(apparent.tip.x - s.targetCX, apparent.tip.y - s.targetCY);
+    const apparentOnTarget = apparentDist < s.targetR;
+    const apparentSeparation = Math.max(0, apparentDist - s.targetR) / pixelsPerIllustratedUnit;
+
+    const screenV = document.getElementById('screenVerdict');
+    const realityV = document.getElementById('realityVerdict');
+    const screenVal = document.getElementById('screenVerdictValue');
+    const screenSub = document.getElementById('screenVerdictSub');
+    const realityVal = document.getElementById('realityVerdictValue');
+    const realitySub = document.getElementById('realityVerdictSub');
+
+    screenV.classList.toggle('on-target', apparentOnTarget);
+    screenV.classList.toggle('off-target', !apparentOnTarget);
+    realityV.classList.toggle('on-target', realOnTarget);
+    realityV.classList.toggle('off-target', !realOnTarget);
+
+    if (apparentOnTarget) {
+      screenVal.textContent = 'WITHIN TARGET BOUNDARY';
+      screenSub.textContent = 'According to the simplified reconstruction';
+    } else {
+      screenVal.textContent = apparentSeparation.toFixed(1) + ' illustrated units outside';
+      screenSub.textContent = 'Uncalibrated reconstructed separation';
+    }
+
+    if (realOnTarget) {
+      realityVal.textContent = 'WITHIN TARGET BOUNDARY';
+      realitySub.textContent = 'According to the physical model';
+    } else {
+      realityVal.textContent = realSeparation.toFixed(1) + ' illustrated units outside';
+      realitySub.textContent = 'Uncalibrated physical-model separation';
+    }
+
+    if (apparentOnTarget && !realOnTarget) {
+      realityVal.textContent = 'DISPLAY/MODEL MISMATCH';
+      realitySub.textContent = 'Reconstruction is within the boundary; physical model is ' + realSeparation.toFixed(1) + ' illustrated units outside';
+    }
+    if (!apparentOnTarget && realOnTarget) {
+      screenVal.textContent = 'DISPLAY/MODEL MISMATCH';
+      screenSub.textContent = 'Physical model is within the boundary; reconstruction is ' + apparentSeparation.toFixed(1) + ' illustrated units outside';
+    }
+  }
+
+  function updateWarning() {
+    const warning = document.getElementById('warningAnnotation');
+    const title = document.getElementById('warningTitle');
+    const body = document.getElementById('warningBody');
+    const annotation = document.getElementById('annotation');
+
+    if (mode === 'reference') {
+      annotation.innerHTML = '<strong>Alignment reference:</strong> This mode adds no displacement to the reconstructed needle in the model. It is not an artefact-free real scan. Actual needle images remain affected by beam width, resolution, insonation angle, reverberation and whether the needle remains in the imaging plane.';
+      warning.style.display = 'none';
+      return;
+    }
+
+    warning.style.display = 'block';
+    title.innerHTML = 'Interpretation boundary:';
+    title.style.color = 'var(--coral)';
+
+    if (mode === 'refraction') {
+      annotation.innerHTML = '<strong>Simplified refraction example:</strong> At an oblique interface, an ultrasound path may deviate while the system places the returning echo along an assumed straight path. This model adds an exaggerated lateral displacement beyond the illustrated interface. The direction and magnitude are not calculated from tissue properties or Snell\'s law.';
+      body.innerHTML = 'This appearance cannot, by itself, diagnose refraction or confirm needle-tip location. If the displayed needle relationship changes with transducer manipulation, treat the tip position as uncertain. Stop advancement and reacquire continuous visualisation of the tip, target and relevant surrounding structures.';
+      return;
+    }
+
+    if (mode === 'bayonet') {
+      annotation.innerHTML = '<strong>Speed-displacement example:</strong> The scanner estimates depth from echo return time using an assumed average propagation speed. When parts of a needle are imaged through paths with different effective propagation speeds, a straight needle may appear stepped or bent. In this model, a slower-than-assumed path is displayed deeper.';
+      body.innerHTML = 'The displayed direction and size depend on the relative propagation speeds and proportions of the sound paths. A step near a tissue interface may be compatible with propagation-speed error, but it is not specific. Do not mechanically chase a displayed step. If tip identity or trajectory is uncertain, stop and restore a clear, continuous view.';
+      return;
+    }
+
+    if (mode === 'sidelobe') {
+      annotation.innerHTML = '<strong>Lobe and beam-width example:</strong> A needle is a strong reflector and the ultrasound beam has finite width with lower-energy off-axis components. Returns from outside the assumed central line can be assigned to an incorrect lateral position, producing broadening, displacement or an additional displayed echo.';
+      body.innerHTML = 'The extra echo is not guaranteed to be dimmer or less stable than the needle-tip echo, so brightness alone is not a reliable rule. Maintain continuous tip tracking. If the tip is uncertain, stop advancing and use appropriate transducer alignment, focal positioning and an orthogonal view when suitable.';
+      return;
+    }
+  }
+
+  // ----------------------------------------------------------
+  // Interaction
+  // ----------------------------------------------------------
+  const modeButtons = Array.from(document.querySelectorAll('.mode-btn'));
+  const pointButtons = Array.from(document.querySelectorAll('.point-btn'));
+  const posX = document.getElementById('posX');
+  const posY = document.getElementById('posY');
+  const posXOut = document.getElementById('posXOut');
+  const posYOut = document.getElementById('posYOut');
+  const interactionStatus = document.getElementById('interactionStatus');
+
+  function renderAll() {
+    if (!needleHandle || !needleTip) return;
+    drawReality();
+    drawScreen();
+    updateVerdicts();
+  }
+
+  function activePoint() {
+    return selectedPoint === 'tip' ? needleTip : needleHandle;
+  }
+
+  function syncPositionControls(announce = false) {
+    if (!needleHandle || !needleTip) return;
+    const dims = realityCanvas.getBoundingClientRect();
+    const point = activePoint();
+    const xPercent = Math.round(point.x / Math.max(1, dims.width) * 100);
+    const yPercent = Math.round(point.y / Math.max(1, dims.height) * 100);
+    posX.value = Math.max(0, Math.min(100, xPercent));
+    posY.value = Math.max(0, Math.min(100, yPercent));
+    posXOut.textContent = posX.value + '%';
+    posYOut.textContent = posY.value + '%';
+    if (announce) interactionStatus.textContent = (selectedPoint === 'tip' ? 'Needle tip' : 'Entry point') + ' selected.';
+  }
+
+  function setSelectedPoint(point, announce = true) {
+    selectedPoint = point;
+    pointButtons.forEach(btn => {
+      const active = btn.dataset.point === point;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    syncPositionControls(announce);
+  }
+
+  function setPointCoordinate(axis, percent) {
+    const dims = realityCanvas.getBoundingClientRect();
+    const point = activePoint();
+    if (axis === 'x') point.x = Math.max(8, Math.min(dims.width - 8, dims.width * percent / 100));
+    else point.y = Math.max(8, Math.min(dims.height - 8, dims.height * percent / 100));
+    syncPositionControls();
+    renderAll();
+  }
+
+  function getPointerPos(canvas, evt) {
+    const rect = canvas.getBoundingClientRect();
+    return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
+  }
+  function pointNear(p, target, radius) {
+    return Math.hypot(p.x - target.x, p.y - target.y) < radius;
+  }
+
+  function handleDown(pos) {
+    if (pointNear(pos, needleTip, 22)) {
+      dragging = 'tip';
+      dragOffset = { x: needleTip.x - pos.x, y: needleTip.y - pos.y };
+      realityCanvas.classList.add('dragging');
+      setSelectedPoint('tip');
+    } else if (pointNear(pos, needleHandle, 22)) {
+      dragging = 'handle';
+      dragOffset = { x: needleHandle.x - pos.x, y: needleHandle.y - pos.y };
+      realityCanvas.classList.add('dragging');
+      setSelectedPoint('handle');
+    }
+  }
+  function handleMove(pos) {
+    if (!dragging) return;
+    const dims = realityCanvas.getBoundingClientRect();
+    const newX = Math.max(8, Math.min(dims.width - 8, pos.x + dragOffset.x));
+    const newY = Math.max(8, Math.min(dims.height - 8, pos.y + dragOffset.y));
+    if (dragging === 'tip') needleTip = { x: newX, y: newY };
+    else needleHandle = { x: newX, y: newY };
+    syncPositionControls();
+    renderAll();
+  }
+  function handleUp() {
+    dragging = null;
+    realityCanvas.classList.remove('dragging');
+  }
+
+  realityCanvas.addEventListener('pointerdown', e => {
+    if (e.cancelable) e.preventDefault();
+    handleDown(getPointerPos(realityCanvas, e));
+  });
+  window.addEventListener('pointermove', e => handleMove(getPointerPos(realityCanvas, e)));
+  window.addEventListener('pointerup', handleUp);
+
+  realityCanvas.addEventListener('keydown', e => {
+    const movement = e.shiftKey ? 10 : 4;
+    const delta = { ArrowLeft: [-movement, 0], ArrowRight: [movement, 0], ArrowUp: [0, -movement], ArrowDown: [0, movement] }[e.key];
+    if (!delta) return;
+    e.preventDefault();
+    const dims = realityCanvas.getBoundingClientRect();
+    const point = activePoint();
+    point.x = Math.max(8, Math.min(dims.width - 8, point.x + delta[0]));
+    point.y = Math.max(8, Math.min(dims.height - 8, point.y + delta[1]));
+    syncPositionControls();
+    renderAll();
+  });
+
+  modeButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      modeButtons.forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      mode = btn.dataset.mode;
+      updateWarning();
+      renderAll();
+    });
+  });
+
+  pointButtons.forEach(btn => btn.addEventListener('click', () => setSelectedPoint(btn.dataset.point)));
+  posX.addEventListener('input', () => setPointCoordinate('x', Number(posX.value)));
+  posY.addEventListener('input', () => setPointCoordinate('y', Number(posY.value)));
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    const dims = realityCanvas.getBoundingClientRect();
+    initNeedle(dims.width || 700, dims.height || 540);
+    setSelectedPoint('tip', false);
+    interactionStatus.textContent = 'Illustration reset.';
+    renderAll();
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => { syncPositionControls(); renderAll(); });
+    ro.observe(realityCanvas);
+    ro.observe(screenCanvas);
+  }
+
+  const initialDims = realityCanvas.getBoundingClientRect();
+  initNeedle(initialDims.width || 700, initialDims.height || 540);
+  updateWarning();
+  setSelectedPoint('tip', false);
+  renderAll();
+
+})();
+</script>
+</body>
+</html>

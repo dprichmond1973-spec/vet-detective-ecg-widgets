@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Doppler aliasing interactive ultrasound teaching aid</title>
+<!-- Clinical and visual wording approved by Daniel Richmond on 23 August 2026. -->
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #11161f;
+    --panel-2: #161d28;
+    --border: #1f2a3a;
+    --text: #d4e0ef;
+    --text-dim: #7a8da3;
+    --accent: #5bc0eb;
+    --gold: #fcd34d;
+    --coral: #e87461;
+    --coral-bg: rgba(232, 116, 97, 0.12);
+    --green: #22c55e;
+    --ghost: #a78bfa;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; overflow-x: hidden; }
+  html, body { width: 100%; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  body { padding: 24px 20px 32px; background: radial-gradient(ellipse at top, rgba(91,192,235,0.04), transparent 60%), var(--bg); }
+  .container { width: 100%; max-width: 1400px; min-width: 0; margin: 0 auto; }
+
+  header { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+           display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .header-content { flex: 1; min-width: 0; }
+  .brand-logo { width: 104px; height: 104px; border-radius: 4px; flex-shrink: 0; }
+  .eyebrow { color: var(--text-dim); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { color: var(--accent); font-size: 24px; font-weight: 600; letter-spacing: 0.3px; margin-bottom: 6px; }
+  .subtitle { color: var(--text-dim); font-size: 14px; font-style: italic; }
+
+  .controls { min-width: 0; display: flex; gap: 14px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .btn { min-height: 44px; background: var(--panel); border: 1px solid #34465f; color: var(--text); padding: 9px 16px; border-radius: 4px; cursor: pointer; font-family: var(--font); font-size: 13px; font-weight: 500; letter-spacing: 0.3px; transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+
+  .slider-group { min-width: min(300px, 100%); display: flex; align-items: center; gap: 12px; flex: 1; background: var(--panel); border: 1px solid var(--border); padding: 7px 14px; border-radius: 4px; }
+  .slider-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+  .slider { min-width: 0; flex: 1; -webkit-appearance: none; appearance: none; height: 4px; background: linear-gradient(to right, var(--green) 0%, var(--green) 45%, var(--coral) 55%, var(--coral) 100%); border-radius: 2px; outline: none; }
+  .slider.angle { background: linear-gradient(to right, var(--green) 0%, var(--gold) 60%, var(--coral) 100%); }
+  .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; background: var(--accent); border-radius: 50%; cursor: pointer; border: 2px solid var(--bg); }
+  .slider::-moz-range-thumb { width: 22px; height: 22px; background: var(--accent); border-radius: 50%; cursor: pointer; border: 2px solid var(--bg); }
+  .slider:focus-visible, .btn:focus-visible, .preset-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .slider-value { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; font-weight: 600; color: var(--accent); min-width: 74px; text-align: right; }
+
+  .preset-row { min-width: 0; display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; font-size: 12px; align-items: center; }
+  .preset-btn { min-height: 44px; background: transparent; border: 1px solid #34465f; color: var(--text-dim); padding: 7px 10px; border-radius: 3px; cursor: pointer; font-family: var(--font); font-size: 11px; letter-spacing: 0.3px; transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease; }
+  .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .preset-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+
+  .panes { min-width: 0; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+  .pane { min-width: 0; max-width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .pane-header { background: var(--panel-2); padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .pane-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); font-weight: 700; }
+  .pane-title, .pane-subtitle { min-width: 0; overflow-wrap: anywhere; }
+  .pane-subtitle { font-size: 11px; color: var(--text-dim); }
+
+  canvas { display: block; width: 100%; max-width: 100%; height: 440px; background: #0a0e14; }
+
+  .metrics { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .metric { min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 10px 14px; overflow-wrap: anywhere; }
+  .metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); font-weight: 600; margin-bottom: 4px; }
+  .metric-value { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 17px; font-weight: 600; color: var(--accent); }
+  .metric-value.warn { color: var(--coral); }
+  .metric-value.good { color: var(--green); }
+  .metric-value.gold { color: var(--gold); }
+  .metric-sub { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+  .annotation { min-width: 0; max-width: 100%; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: 4px; font-size: 13.5px; line-height: 1.6; margin-bottom: 12px; color: var(--text); transition: border-left-color 0.3s ease; }
+  .annotation.aliased { border-left-color: var(--coral); }
+  .annotation.warning { border-left-color: var(--coral); background: var(--coral-bg); }
+  .annotation.success { border-left-color: var(--green); background: rgba(34, 197, 94, 0.07); }
+  .annotation strong { color: var(--accent); }
+  .annotation.aliased strong { color: var(--coral); }
+  .annotation.warning strong { color: var(--coral); }
+  .annotation.success strong { color: var(--green); }
+
+  footer { min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 11px; line-height: 1.6; }
+  footer strong { color: var(--text); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  @media (max-width: 900px) {
+    .panes { grid-template-columns: minmax(0, 1fr); }
+    canvas { height: 360px; }
+    h1 { font-size: 20px; }
+    .brand-logo { width: 88px; height: 88px; }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    body { padding: 16px 12px 24px; }
+    header { gap: 10px; }
+    .brand-logo { width: 68px; height: 68px; }
+    .controls, .preset-row { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+    .slider-group { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 8px; }
+    .slider { width: 100%; margin: 10px 0; }
+    .slider-value { text-align: left; }
+    .btn, .preset-btn { width: 100%; }
+    .pane-header { align-items: flex-start; gap: 6px; flex-direction: column; }
+    canvas { height: 360px; }
+    .metrics { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn, .preset-btn, .annotation { transition: none; } }
+</style>
+</head>
+<body>
+<main class="container">
+
+  <header>
+    <div class="header-content">
+      <div class="eyebrow">Vet Detective · Ultrasound physics teaching guide</div>
+      <h1>Doppler Aliasing</h1>
+      <div class="subtitle">How pulsed-wave sampling can make Doppler shifts wrap across a colour scale or spectral baseline.</div>
+    </div>
+    <img class="brand-logo" src="data:image/png;base64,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" alt="Vet Detective">
+  </header>
+
+  <div class="controls" role="group" aria-label="Interactive Doppler controls">
+    <div class="slider-group">
+      <label class="slider-label" for="velSlider">Illustrated velocity along vessel</label>
+      <input type="range" min="0" max="300" value="60" class="slider" id="velSlider" aria-describedby="velReadout">
+      <output class="slider-value" id="velReadout" for="velSlider">60 cm/s</output>
+    </div>
+    <div class="slider-group">
+      <label class="slider-label" for="angSlider">Beam-axis/flow angle θ</label>
+      <input type="range" min="0" max="90" value="30" class="slider angle" id="angSlider" aria-describedby="angReadout">
+      <output class="slider-value" id="angReadout" for="angSlider">30°</output>
+    </div>
+    <button class="btn" id="pauseBtn" type="button" aria-pressed="false">Play</button>
+    <span class="sr-only" id="animationStatus" role="status" aria-live="polite">Animation paused.</span>
+  </div>
+
+  <div class="preset-row" role="group" aria-label="Teaching examples">
+    <span style="color:var(--text-dim);align-self:center;margin-right:4px;font-size:11px;letter-spacing:0.5px;">EXAMPLES:</span>
+    <button class="preset-btn active" type="button" aria-pressed="true" data-vel="60" data-ang="30">Lower component · no aliasing</button>
+    <button class="preset-btn" type="button" aria-pressed="false" data-vel="150" data-ang="30">Higher component · one wrap</button>
+    <button class="preset-btn" type="button" aria-pressed="false" data-vel="300" data-ang="20">Very high component · repeated wraps</button>
+    <button class="preset-btn" type="button" aria-pressed="false" data-vel="200" data-ang="75">Large angle · smaller component</button>
+    <button class="preset-btn" type="button" aria-pressed="false" data-vel="200" data-ang="90">90° · zero ideal Doppler shift</button>
+  </div>
+
+  <div class="panes">
+    <div class="pane">
+      <div class="pane-header">
+        <span class="pane-title">Colour Doppler · oblique vessel</span>
+        <span class="pane-subtitle">Example map: red toward the transducer, blue away. Colour maps can be inverted.</span>
+      </div>
+      <canvas id="dopplerCanvas" width="800" height="440" role="img" aria-label="Animated conceptual colour Doppler vessel showing the beam-axis component and aliasing on a fixed example scale">Your browser does not support this animated teaching diagram.</canvas>
+    </div>
+    <div class="pane">
+      <div class="pane-header">
+        <span class="pane-title">Wagon-wheel analogy</span>
+        <span class="pane-subtitle">Sampling analogy only; not a Doppler frequency scale.</span>
+      </div>
+      <canvas id="wheelCanvas" width="500" height="440" role="img" aria-label="Animated wagon-wheel sampling analogy that can appear forward, stationary or reverse">Your browser does not support this animated teaching diagram.</canvas>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Illustrated velocity along vessel</div>
+      <div class="metric-value" id="mTrue">60 cm/s</div>
+      <div class="metric-sub">model input</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">cos θ</div>
+      <div class="metric-value gold" id="mCos">0.87</div>
+      <div class="metric-sub" id="mCosSub">θ = 30°</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Uncorrected beam-axis component</div>
+      <div class="metric-value good" id="mDetected">52 cm/s</div>
+      <div class="metric-sub">V × cos θ</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Displayed value in example scale</div>
+      <div class="metric-value" id="mDisplayed">52 cm/s</div>
+      <div class="metric-sub" id="mDisplayedSub">after idealised wrap</div>
+    </div>
+  </div>
+
+  <div class="annotation" id="annotation">
+    <strong>What the model shows:</strong> Drag either slider. The illustrated velocity is projected onto the beam axis as V × cos θ, then mapped through a fixed ±100 cm/s example scale. Real pulsed-wave systems alias Doppler shift when it exceeds half the pulse repetition frequency. Converting that shift to a velocity scale also depends on transmit frequency and the angle setting.
+  </div>
+
+  <div class="annotation warning">
+    <strong>Clinical takeaway:</strong> Aliasing is a sampling and display phenomenon, not a diagnosis. It indicates that sampled Doppler shift has exceeded the current Nyquist limit. In colour Doppler, abrupt colour reversal or mixed colour can arise from aliasing together with spatial variation in the beam-axis component, complex flow, variance display or noise.<br><br>
+    <strong>A colour mosaic does not establish turbulence.</strong> High-speed laminar flow can alias, while slower disturbed flow may not. Optimise the colour settings and use spectral Doppler when velocity information is required.
+  </div>
+
+  <div class="annotation success">
+    <strong>How to reduce aliasing:</strong> Raise the velocity scale or PRF, recognising that this may reduce slow-flow sensitivity. Shifting the baseline redistributes the displayed range between directions but does not increase the Nyquist limit. Reduce sample depth when depth is limiting the achievable PRF, consider a lower Doppler transmit frequency, or use continuous-wave Doppler for high velocities. Continuous-wave Doppler avoids aliasing but does not provide range specificity.<br><br>
+    <strong>Angle and absent colour:</strong> Optimise beam alignment; do not change the angle merely to hide aliasing. At an ideal 90° angle, the modelled Doppler shift is zero. In practice, absent colour may also reflect low flow, scale or PRF, gain, wall filter, depth, sampling, motion or noise, or occlusion. It cannot determine vessel patency by itself. Align the Doppler cursor with flow and use angle correction only when appropriate for the measurement.
+  </div>
+
+  <footer>
+    <strong>Educational illustration only:</strong> This is not diagnostic guidance. The fixed ±100 cm/s display and 15 Hz wagon-wheel sampling are deliberately simplified teaching devices. In real Doppler ultrasound, the Nyquist limit is a frequency equal to PRF/2; the displayed velocity scale also depends on transmit frequency and angle settings. Colour Doppler estimates an ensemble-averaged beam-axis component rather than tracking individual blood cells. Verify observations using the full examination, optimised settings and appropriate spectral Doppler.
+  </footer>
+
+</main>
+
+<script>
+(function() {
+  'use strict';
+
+  const dopplerCanvas = document.getElementById('dopplerCanvas');
+  const wheelCanvas = document.getElementById('wheelCanvas');
+  const dCtx = dopplerCanvas.getContext('2d');
+  const wCtx = wheelCanvas.getContext('2d');
+
+  function syncSize(canvas, ctx) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const cssW = rect.width > 10 ? rect.width : (canvas.parentElement.clientWidth || 800);
+    const cssH = rect.height > 10 ? rect.height : 440;
+    const tW = Math.max(1, Math.floor(cssW * dpr));
+    const tH = Math.max(1, Math.floor(cssH * dpr));
+    if (canvas.width !== tW || canvas.height !== tH) {
+      canvas.width = tW; canvas.height = tH;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    return { w: cssW, h: cssH };
+  }
+
+  // ----------------------------------------------------------
+  // State
+  // ----------------------------------------------------------
+  const NYQUIST = 100;        // fixed cm/s example scale for this teaching model
+  let trueVel = 60;           // illustrated velocity along the vessel
+  let angleDeg = 30;          // acute beam-axis/flow angle θ
+  let paused = true;
+  let particles = [];
+  let lastFrameTime = performance.now();
+
+  const SPOKES = 8;
+  const SAMPLE_HZ = 15;
+  const SAMPLE_PERIOD_MS = 1000 / SAMPLE_HZ;
+  const OMEGA_AT_NYQUIST = (Math.PI / SPOKES) * SAMPLE_HZ;
+  const OMEGA_SCALE = OMEGA_AT_NYQUIST / NYQUIST;
+  let trueAngle = 0;
+  let displayedAngle = 0;
+  let lastSampleTime = performance.now();
+
+  function cosTheta() { return Math.cos(angleDeg * Math.PI / 180); }
+  function detectedVel() { return trueVel * cosTheta(); }
+
+  // ----------------------------------------------------------
+  // Nyquist wrap
+  // ----------------------------------------------------------
+  function alias(detected) {
+    const a = Math.abs(detected);
+    if (a < 0.5) return { displayVel: 0, regime: 'zero_shift' };
+    if (a < NYQUIST) return { displayVel: detected, regime: 'normal' };
+    const span = 2 * NYQUIST;
+    const wrapped = (((detected + NYQUIST) % span) + span) % span - NYQUIST;
+    const regime = a < span ? 'aliased' : 'multiple';
+    return { displayVel: wrapped, regime };
+  }
+
+  // ----------------------------------------------------------
+  // Colour map — red toward probe, blue away
+  // ----------------------------------------------------------
+  function dopplerColour(displayVel) {
+    const norm = Math.max(-1, Math.min(1, displayVel / NYQUIST));
+    const abs = Math.abs(norm);
+    if (abs < 0.04) return [38, 38, 48];
+    if (norm > 0) {
+      return [Math.floor(120 + 135 * abs), Math.floor(20 + 180 * Math.pow(abs, 2.2)), 30];
+    }
+    return [30, Math.floor(20 + 180 * Math.pow(abs, 2.2)), Math.floor(120 + 135 * abs)];
+  }
+
+  function rgbStr(c, alpha) {
+    return alpha === undefined ? `rgb(${c[0]},${c[1]},${c[2]})` : `rgba(${c[0]},${c[1]},${c[2]},${alpha})`;
+  }
+
+  // ----------------------------------------------------------
+  // Vessel geometry: flow runs along u, toward the transducer.
+  // θ is the acute angle between the beam axis toward the transducer and flow.
+  // u = (sin θ, −cos θ): at θ=0 flow is straight toward the transducer;
+  // at θ=90 flow is perpendicular to the beam axis.
+  // ----------------------------------------------------------
+  function vesselGeom(w, h) {
+    const th = angleDeg * Math.PI / 180;
+    const ux = Math.sin(th), uy = -Math.cos(th);
+    const px = Math.cos(th), py = Math.sin(th);
+    const cx = w * 0.48, cy = h * 0.58;
+    const radius = Math.min(h * 0.17, 74);
+    const halfLen = (Math.abs(w * ux) + Math.abs(h * uy)) * 0.75 + 120;
+    return { ux, uy, px, py, cx, cy, radius, halfLen, th };
+  }
+
+  function toXY(g, along, across) {
+    return { x: g.cx + g.ux * along + g.px * across, y: g.cy + g.uy * along + g.py * across };
+  }
+
+  function spawnParticle(g) {
+    const across = (Math.random() - 0.5) * 2 * g.radius * 0.92;
+    const profileFactor = 1 - Math.pow(across / g.radius, 2);
+    return { along: -g.halfLen, across, profileFactor };
+  }
+
+  function updateParticles(w, h, dt) {
+    const g = vesselGeom(w, h);
+    const target = 240;
+    while (particles.length < target) {
+      const p = spawnParticle(g);
+      p.along = (Math.random() * 2 - 1) * g.halfLen;
+      particles.push(p);
+    }
+    if (particles.length > target) particles.length = target;
+
+    const baseSpeed = trueVel * 0.9;
+    for (const p of particles) {
+      p.along += (baseSpeed * p.profileFactor + 6) * dt / 1000;
+      if (p.along > g.halfLen) {
+        const np = spawnParticle(g);
+        p.along = -g.halfLen;
+        p.across = np.across;
+        p.profileFactor = np.profileFactor;
+      }
+    }
+  }
+
+  // ----------------------------------------------------------
+  // Doppler pane
+  // ----------------------------------------------------------
+  function drawDoppler() {
+    const dims = syncSize(dopplerCanvas, dCtx);
+    const w = dims.w, h = dims.h;
+    const g = vesselGeom(w, h);
+    const det = detectedVel();
+    const regime = alias(det).regime;
+
+    dCtx.fillStyle = '#0a0e14';
+    dCtx.fillRect(0, 0, w, h);
+
+    const tg = dCtx.createLinearGradient(0, 0, 0, h);
+    tg.addColorStop(0, 'rgba(120, 90, 65, 0.20)');
+    tg.addColorStop(0.5, 'rgba(94, 74, 58, 0.12)');
+    tg.addColorStop(1, 'rgba(60, 48, 38, 0.08)');
+    dCtx.fillStyle = tg;
+    dCtx.fillRect(0, 0, w, h);
+
+    // Vessel body + walls, drawn along the oblique axis
+    const a1 = toXY(g, -g.halfLen, -g.radius), a2 = toXY(g, g.halfLen, -g.radius);
+    const b1 = toXY(g, -g.halfLen, g.radius),  b2 = toXY(g, g.halfLen, g.radius);
+    dCtx.save();
+    dCtx.beginPath();
+    dCtx.moveTo(a1.x, a1.y); dCtx.lineTo(a2.x, a2.y);
+    dCtx.lineTo(b2.x, b2.y); dCtx.lineTo(b1.x, b1.y);
+    dCtx.closePath();
+    dCtx.fillStyle = '#070b12';
+    dCtx.fill();
+    dCtx.clip();
+
+    for (const p of particles) {
+      const localTrue = trueVel * p.profileFactor;
+      const disp = alias(localTrue * cosTheta()).displayVel;
+      const c = dopplerColour(disp);
+      const intensity = Math.abs(disp) / NYQUIST;
+      const pos = toXY(g, p.along, p.across);
+      dCtx.shadowBlur = intensity > 0.4 ? 8 : 0;
+      dCtx.shadowColor = rgbStr(c, 0.6);
+      dCtx.fillStyle = rgbStr(c);
+      dCtx.beginPath();
+      dCtx.arc(pos.x, pos.y, 2.2 + intensity * 1.6, 0, Math.PI * 2);
+      dCtx.fill();
+    }
+    dCtx.shadowBlur = 0;
+    dCtx.restore();
+
+    // Vessel wall lines
+    dCtx.strokeStyle = '#2a3445';
+    dCtx.lineWidth = 3;
+    dCtx.beginPath();
+    dCtx.moveTo(a1.x, a1.y); dCtx.lineTo(a2.x, a2.y);
+    dCtx.moveTo(b1.x, b1.y); dCtx.lineTo(b2.x, b2.y);
+    dCtx.stroke();
+
+    drawAngleIndicator(dCtx, g, w, h);
+    drawColourScale(dCtx, w - 58, h * 0.18, 14, h * 0.56);
+    drawStatusBadge(dCtx, regime);
+
+    // Transducer
+    dCtx.fillStyle = '#1c2535';
+    dCtx.fillRect(0, 0, w, 22);
+    dCtx.fillStyle = '#5bc0eb';
+    dCtx.fillRect(w * 0.1, 22, w * 0.8, 2);
+    dCtx.fillStyle = '#7a8da3';
+    dCtx.font = '600 9.5px ' + getComputedStyle(document.body).fontFamily;
+    dCtx.textAlign = 'center';
+    dCtx.fillText('TRANSDUCER ↓', w / 2, 14);
+  }
+
+  function drawAngleIndicator(ctx, g, w, h) {
+    const ox = g.cx, oy = g.cy;
+    const R = 62;
+
+    // Beam axis (straight down from the probe)
+    ctx.strokeStyle = 'rgba(91, 192, 235, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(ox, 24);
+    ctx.lineTo(ox, oy + R);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Flow direction arrow along +u
+    const tipX = ox + g.ux * R, tipY = oy + g.uy * R;
+    ctx.strokeStyle = '#22c55e';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(ox, oy);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+    const ah = 8;
+    const perpX = -g.uy, perpY = g.ux;
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.moveTo(tipX, tipY);
+    ctx.lineTo(tipX - g.ux * ah + perpX * ah * 0.5, tipY - g.uy * ah + perpY * ah * 0.5);
+    ctx.lineTo(tipX - g.ux * ah - perpX * ah * 0.5, tipY - g.uy * ah - perpY * ah * 0.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Acute θ arc between the beam axis toward the transducer and the flow vector
+    ctx.strokeStyle = '#fcd34d';
+    ctx.lineWidth = 1.8;
+    const beamAxisAng = -Math.PI / 2;
+    const flowAng = Math.atan2(g.uy, g.ux);
+    ctx.beginPath();
+    ctx.arc(ox, oy, 34, beamAxisAng, flowAng);
+    ctx.stroke();
+
+    ctx.font = '700 12px ' + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = '#fcd34d';
+    ctx.textAlign = 'left';
+    ctx.fillText('θ = ' + angleDeg + '°', ox + 12, oy + 52);
+    ctx.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = '#22c55e';
+    ctx.fillText('FLOW', tipX + 6, tipY - 4);
+    ctx.fillStyle = 'rgba(91, 192, 235, 0.8)';
+    ctx.fillText('BEAM', ox + 6, 40);
+  }
+
+  function drawColourScale(ctx, x, y, width, height) {
+    const steps = 40;
+    for (let i = 0; i < steps; i++) {
+      const frac = i / (steps - 1);
+      const c = dopplerColour(NYQUIST * (1 - 2 * frac));
+      ctx.fillStyle = rgbStr(c);
+      ctx.fillRect(x, y + (height * i / steps), width, height / steps + 1);
+    }
+    ctx.strokeStyle = 'rgba(122, 141, 163, 0.4)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, width, height);
+    ctx.fillStyle = '#d4e0ef';
+    ctx.font = '600 9.5px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'right';
+    ctx.fillText('+' + NYQUIST, x - 4, y + 8);
+    ctx.fillText('0', x - 4, y + height / 2 + 3);
+    ctx.fillText('-' + NYQUIST, x - 4, y + height - 2);
+    ctx.strokeStyle = '#e87461';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.moveTo(x - 2, y); ctx.lineTo(x + width + 2, y);
+    ctx.moveTo(x - 2, y + height); ctx.lineTo(x + width + 2, y + height);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#e87461';
+    ctx.font = '600 8.5px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'right';
+    ctx.fillText('Example limit', x - 4, y - 6);
+  }
+
+  function drawStatusBadge(ctx, regime) {
+    let label, colour;
+    if (regime === 'zero_shift')   { label = 'NEAR-ZERO BEAM-AXIS COMPONENT'; colour = '#a78bfa'; }
+    else if (regime === 'normal')  { label = 'WITHIN EXAMPLE RANGE';          colour = '#22c55e'; }
+    else if (regime === 'aliased') { label = 'ALIASED · ONE WRAP';            colour = '#e87461'; }
+    else                           { label = 'REPEATED WRAP EXAMPLE';         colour = '#fcd34d'; }
+
+    const x = 12, y = 32, padX = 10;
+    ctx.font = '700 11px ' + getComputedStyle(document.body).fontFamily;
+    const totalW = ctx.measureText(label).width + padX * 2 + 16;
+
+    ctx.fillStyle = colour + '2e';
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = 1;
+    roundRect(ctx, x, y, totalW, 22, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(x + padX, y + 11, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.textAlign = 'left';
+    ctx.fillText(label, x + padX + 10, y + 15);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // ----------------------------------------------------------
+  // Wagon wheel — driven by DETECTED velocity
+  // ----------------------------------------------------------
+  function updateWheel(now, dt) {
+    const omega = Math.abs(detectedVel()) * OMEGA_SCALE;
+    trueAngle += omega * dt / 1000;
+    if (now - lastSampleTime >= SAMPLE_PERIOD_MS) {
+      displayedAngle = trueAngle;
+      lastSampleTime = now;
+    }
+  }
+
+  function drawWheel() {
+    const dims = syncSize(wheelCanvas, wCtx);
+    const w = dims.w, h = dims.h;
+
+    wCtx.fillStyle = '#0a0e14';
+    wCtx.fillRect(0, 0, w, h);
+
+    const cx = w / 2, cy = h / 2 - 14;
+    const R = Math.min(w, h) * 0.33;
+
+    wCtx.strokeStyle = '#5bc0eb';
+    wCtx.lineWidth = 3;
+    wCtx.beginPath();
+    wCtx.arc(cx, cy, R, 0, Math.PI * 2);
+    wCtx.stroke();
+
+    wCtx.lineCap = 'round';
+    for (let i = 0; i < SPOKES; i++) {
+      const a = displayedAngle + (i / SPOKES) * Math.PI * 2;
+      const x2 = cx + Math.cos(a) * R * 0.93;
+      const y2 = cy + Math.sin(a) * R * 0.93;
+      wCtx.strokeStyle = i === 0 ? '#fcd34d' : '#d4e0ef';
+      wCtx.lineWidth = i === 0 ? 3.5 : 2.2;
+      wCtx.beginPath();
+      wCtx.moveTo(cx, cy);
+      wCtx.lineTo(x2, y2);
+      wCtx.stroke();
+      if (i === 0) {
+        wCtx.fillStyle = '#fcd34d';
+        wCtx.shadowBlur = 12;
+        wCtx.shadowColor = '#fcd34d';
+        wCtx.beginPath();
+        wCtx.arc(x2, y2, 5, 0, Math.PI * 2);
+        wCtx.fill();
+        wCtx.shadowBlur = 0;
+      }
+    }
+
+    wCtx.fillStyle = '#1c2535';
+    wCtx.beginPath();
+    wCtx.arc(cx, cy, R * 0.13, 0, Math.PI * 2);
+    wCtx.fill();
+    wCtx.strokeStyle = '#5bc0eb';
+    wCtx.lineWidth = 1.5;
+    wCtx.stroke();
+
+    const det = Math.abs(detectedVel());
+    const rotPerSample = det * OMEGA_SCALE / SAMPLE_HZ;
+    const spokeGap = (Math.PI * 2) / SPOKES;
+    let apparent = rotPerSample % spokeGap;
+    if (apparent > spokeGap / 2) apparent -= spokeGap;
+    if (apparent < -spokeGap / 2) apparent += spokeGap;
+
+    let label, colour;
+    if (det < 1)                        { label = 'NEAR-ZERO BEAM-AXIS COMPONENT'; colour = '#a78bfa'; }
+    else if (Math.abs(apparent) < 0.02) { label = 'APPEARS STATIONARY';               colour = '#fcd34d'; }
+    else if (apparent > 0)              { label = 'APPEARS FORWARD';                  colour = '#22c55e'; }
+    else                                { label = 'APPEARS REVERSE';                  colour = '#e87461'; }
+
+    const ry = h - 74;
+    wCtx.fillStyle = 'rgba(28, 37, 53, 0.7)';
+    roundRect(wCtx, 14, ry, w - 28, 62, 4);
+    wCtx.fill();
+
+    wCtx.font = '700 10px ' + getComputedStyle(document.body).fontFamily;
+    wCtx.fillStyle = colour;
+    wCtx.textAlign = 'center';
+    wCtx.fillText(label, w / 2, ry + 16);
+
+    wCtx.font = '11px ui-monospace, monospace';
+    wCtx.fillStyle = '#7a8da3';
+    wCtx.fillText(`Beam-axis component ${det.toFixed(0)} cm/s · illustration sampled at ${SAMPLE_HZ} Hz`, w / 2, ry + 34, w - 36);
+    wCtx.fillText(`Rotation per sample: ${(rotPerSample / Math.PI * 180).toFixed(0)}° (spoke gap ${(spokeGap / Math.PI * 180).toFixed(0)}°)`, w / 2, ry + 50, w - 36);
+  }
+
+  // ----------------------------------------------------------
+  // Metrics + annotation
+  // ----------------------------------------------------------
+  function updateUI() {
+    const det = detectedVel();
+    const res = alias(det);
+
+    document.getElementById('mTrue').textContent = trueVel + ' cm/s';
+    document.getElementById('mCos').textContent = cosTheta().toFixed(2);
+    document.getElementById('mCosSub').textContent = 'θ = ' + angleDeg + '°';
+
+    const detEl = document.getElementById('mDetected');
+    detEl.textContent = det.toFixed(0) + ' cm/s';
+    const underRead = trueVel > 0 ? (1 - cosTheta()) * 100 : 0;
+    detEl.className = 'metric-value ' + (underRead > 30 ? 'warn' : 'good');
+
+    const dispEl = document.getElementById('mDisplayed');
+    const dispSub = document.getElementById('mDisplayedSub');
+    if (res.regime === 'zero_shift') {
+      dispEl.textContent = 'near zero';
+      dispEl.className = 'metric-value';
+      dispSub.textContent = 'ideal model: cos θ ≈ 0';
+    } else {
+      dispEl.textContent = res.displayVel.toFixed(0) + ' cm/s';
+      dispEl.className = 'metric-value ' + (res.regime === 'normal' ? 'good' : 'warn');
+      dispSub.textContent = res.regime === 'normal' ? 'within example range'
+                          : (res.regime === 'aliased' ? 'one idealised wrap' : 'repeated idealised wrap');
+    }
+
+    const a = document.getElementById('annotation');
+    a.classList.remove('aliased');
+
+    if (res.regime === 'zero_shift') {
+      a.classList.add('aliased');
+      a.innerHTML = '<strong>Near-zero modelled shift:</strong> At an ideal 90° angle, V × cos θ is zero even though the illustrated vessel velocity is ' + trueVel + ' cm/s. This demonstrates angle dependence only. In practice, absent colour cannot establish patency or occlusion; also check flow level, scale or PRF, gain, wall filter, depth, sampling, motion and noise, then optimise the insonation angle.';
+      return;
+    }
+    if (res.regime === 'normal') {
+      const loss = ((1 - cosTheta()) * 100).toFixed(0);
+      a.innerHTML = '<strong>Within the example range:</strong> The beam-axis component (' + det.toFixed(0) + ' cm/s) is below the fixed ±' + NYQUIST + ' cm/s limit, so this model does not wrap. It is <strong>' + loss + '% smaller</strong> than the illustrated along-vessel velocity because of the ' + angleDeg + '° angle. Colour Doppler ordinarily displays an uncorrected beam-axis component, not true velocity; quantitative spectral measurements require appropriate alignment and angle handling.';
+      return;
+    }
+    if (res.regime === 'aliased') {
+      a.classList.add('aliased');
+      a.innerHTML = '<strong>One idealised wrap:</strong> The beam-axis component (' + det.toFixed(0) + ' cm/s) exceeds this model’s +' + NYQUIST + ' cm/s limit, so it wraps to the opposite side of the example colour scale. Raise the scale or PRF to reduce aliasing. Baseline shifting can provide more displayed room in one direction, but it redistributes the range and <strong>does not increase the Nyquist limit</strong>.';
+      return;
+    }
+    a.classList.add('aliased');
+    a.innerHTML = '<strong>Repeated-wrap teaching example:</strong> The central beam-axis component exceeds twice the fixed example limit. The parabolic profile gives neighbouring model particles different components, so they cross the display boundary at different points. This illustrates spatial colour variation without adding random noise. <strong>Mixed colour does not, by itself, establish turbulence.</strong> Optimise the colour scale and use appropriate spectral Doppler when velocity measurement is required.';
+  }
+
+  // ----------------------------------------------------------
+  // Controls
+  // ----------------------------------------------------------
+  const velSlider = document.getElementById('velSlider');
+  const velReadout = document.getElementById('velReadout');
+  const angSlider = document.getElementById('angSlider');
+  const angReadout = document.getElementById('angReadout');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const animationStatus = document.getElementById('animationStatus');
+  const presetButtons = Array.from(document.querySelectorAll('.preset-btn'));
+
+  function drawCurrentState() {
+    drawDoppler();
+    drawWheel();
+  }
+
+  function setActivePreset(activeButton) {
+    presetButtons.forEach(btn => {
+      const active = btn === activeButton;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function updatePlaybackControl() {
+    pauseBtn.textContent = paused ? 'Play' : 'Pause';
+    pauseBtn.setAttribute('aria-pressed', String(!paused));
+    animationStatus.textContent = paused ? 'Animation paused.' : 'Animation playing.';
+  }
+
+  function syncUI() {
+    velSlider.value = trueVel;
+    velReadout.textContent = Math.round(trueVel) + ' cm/s';
+    angSlider.value = angleDeg;
+    angReadout.textContent = Math.round(angleDeg) + '°';
+    updateUI();
+    drawCurrentState();
+  }
+
+  velSlider.addEventListener('input', e => { trueVel = parseFloat(e.target.value); setActivePreset(null); syncUI(); });
+  angSlider.addEventListener('input', e => { angleDeg = parseFloat(e.target.value); particles = []; setActivePreset(null); syncUI(); });
+
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused;
+    updatePlaybackControl();
+    drawCurrentState();
+  });
+
+  presetButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      trueVel = parseFloat(btn.dataset.vel);
+      angleDeg = parseFloat(btn.dataset.ang);
+      particles = [];
+      setActivePreset(btn);
+      syncUI();
+    });
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !paused) {
+      paused = true;
+      updatePlaybackControl();
+    }
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => { drawDoppler(); drawWheel(); });
+    ro.observe(dopplerCanvas);
+    ro.observe(wheelCanvas);
+  }
+
+  function animate() {
+    const now = performance.now();
+    const dt = Math.min(50, now - lastFrameTime);
+    lastFrameTime = now;
+
+    if (!paused) {
+      const rect = dopplerCanvas.getBoundingClientRect();
+      updateParticles(rect.width || 800, rect.height || 440, dt);
+      updateWheel(now, dt);
+      drawDoppler();
+      drawWheel();
+    }
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(() => {
+    updatePlaybackControl();
+    syncUI();
+    animate();
+  });
+
+})();
+</script>
+</body>
+</html>

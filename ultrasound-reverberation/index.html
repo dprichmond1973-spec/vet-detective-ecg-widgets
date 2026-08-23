@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Reverberation, A-lines and vertical lung artefacts</title>
+<!-- Clinical and visual wording approved by Daniel Richmond on 23 August 2026. -->
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #11161f;
+    --panel-2: #161d28;
+    --border: #1f2a3a;
+    --text: #d4e0ef;
+    --text-dim: #7a8da3;
+    --accent: #5bc0eb;
+    --gold: #fcd34d;
+    --coral: #e87461;
+    --coral-bg: rgba(232, 116, 97, 0.12);
+    --green: #22c55e;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; overflow-x: hidden; }
+  html, body { width: 100%; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  body { padding: 24px 20px 32px; background: radial-gradient(ellipse at top, rgba(91,192,235,0.04), transparent 60%), var(--bg); }
+  .container { width: 100%; max-width: 1400px; min-width: 0; margin: 0 auto; }
+
+  header { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+           display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .header-content { flex: 1; min-width: 0; }
+  .brand-logo { width: 104px; height: 104px; border-radius: 4px; flex-shrink: 0; }
+  .eyebrow { color: var(--text-dim); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { color: var(--accent); font-size: 24px; font-weight: 600; letter-spacing: 0.3px; margin-bottom: 6px; }
+  .subtitle { color: var(--text-dim); font-size: 14px; font-style: italic; }
+
+  .controls { min-width: 0; display: flex; gap: 14px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .slider-group { display: flex; align-items: center; gap: 12px; flex: 1; min-width: min(100%, 300px); background: var(--panel); border: 1px solid var(--border); padding: 9px 14px; border-radius: 4px; }
+  .slider-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+  .slider { flex: 1; -webkit-appearance: none; appearance: none; height: 4px; background: linear-gradient(to right, var(--green) 0%, var(--gold) 35%, var(--coral) 70%, #fff 100%); border-radius: 2px; outline: none; }
+  .slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; background: var(--accent); border-radius: 50%; cursor: pointer; border: 2px solid var(--bg); }
+  .slider::-moz-range-thumb { width: 16px; height: 16px; background: var(--accent); border-radius: 50%; cursor: pointer; border: 2px solid var(--bg); }
+  .slider-value { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; font-weight: 600; color: var(--accent); min-width: 90px; text-align: right; }
+  .btn { min-height: 44px; background: var(--panel); border: 1px solid var(--border); color: var(--text); padding: 9px 16px; border-radius: 4px; cursor: pointer; font-family: var(--font); font-size: 13px; font-weight: 500; letter-spacing: 0.3px; transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+
+  .preset-row { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; font-size: 12px; align-items: center; }
+  .preset-btn { min-height: 44px; background: transparent; border: 1px solid var(--border); color: var(--text-dim); padding: 7px 11px; border-radius: 3px; cursor: pointer; font-family: var(--font); font-size: 11px; letter-spacing: 0.3px; transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease; }
+  .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .preset-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
+
+  .legend { display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 16px; font-size: 12px; color: var(--text-dim); }
+  .legend-item { display: flex; align-items: center; gap: 7px; }
+  .legend-swatch { width: 11px; height: 11px; border-radius: 50%; }
+
+  .panes { min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .pane { min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .pane-header { background: var(--panel-2); padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .pane-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); font-weight: 700; }
+  .pane-subtitle { font-size: 11px; color: var(--text-dim); }
+
+  canvas { display: block; width: 100%; max-width: 100%; height: 540px; background: #0a0e14; }
+
+  .annotation { background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: 4px; font-size: 13.5px; line-height: 1.6; margin-bottom: 12px; color: var(--text); transition: border-left-color 0.3s ease; }
+  .annotation.warning { border-left-color: var(--coral); background: var(--coral-bg); }
+  .annotation.success { border-left-color: var(--green); background: rgba(34, 197, 94, 0.07); }
+  .annotation strong { color: var(--accent); }
+  .annotation.warning strong { color: var(--coral); }
+  .annotation.success strong { color: var(--green); }
+  .verify { color: var(--gold); font-weight: 600; }
+
+  footer { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 11px; line-height: 1.6; }
+  footer strong { color: var(--text); }
+  .btn:focus-visible, .preset-btn:focus-visible, .slider:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  @media (max-width: 900px) {
+    .panes { grid-template-columns: minmax(0, 1fr); }
+    canvas { height: 420px; }
+    h1 { font-size: 20px; }
+    .brand-logo { width: 88px; height: 88px; }
+  }
+  @media (max-width: 560px) {
+    body { padding: 16px 12px 24px; }
+    header { gap: 10px; }
+    .brand-logo { width: 68px; height: 68px; }
+    .controls, .slider-group { align-items: stretch; }
+    .slider-group { flex-wrap: wrap; }
+    .slider { flex-basis: 100%; }
+    .btn { width: 100%; }
+    .preset-row { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .pane-header { align-items: flex-start; gap: 6px; flex-direction: column; }
+    canvas { height: 390px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn, .preset-btn, .annotation { transition: none; } }
+</style>
+</head>
+<body>
+<main class="container">
+
+  <header>
+    <div class="header-content">
+      <div class="eyebrow">Vet Detective · Ultrasound physics teaching guide</div>
+      <h1>Reverberation, A-lines and Vertical Lung Artefacts</h1>
+      <div class="subtitle">A simplified comparison of horizontal A-line reverberation and vertical artefacts arising from the pleural line. This is an artefact-recognition aid, not a lung-ultrasound scoring or diagnostic tool.</div>
+    </div>
+    <img class="brand-logo" src="data:image/png;base64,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" alt="Vet Detective">
+  </header>
+
+  <div class="controls">
+    <div class="slider-group">
+      <label class="slider-label" for="patternSlider">Illustrated pattern</label>
+      <input type="range" min="0" max="3" value="0" step="1" class="slider" id="patternSlider" aria-describedby="patternReadout">
+      <output class="slider-value" id="patternReadout" for="patternSlider">A-lines only</output>
+    </div>
+    <button class="btn" type="button" id="glideBtn" aria-pressed="false">Pleural motion: present</button>
+    <button class="btn" type="button" id="pauseBtn" aria-pressed="false">Play illustration</button>
+    <span class="sr-only" id="controlStatus" role="status" aria-live="polite">A-lines-only example selected. Illustration paused.</span>
+  </div>
+
+  <div class="preset-row" role="group" aria-label="Illustrated lung artefact patterns">
+    <span style="color:var(--text-dim);margin-right:4px;font-size:11px;letter-spacing:0.5px;">EXAMPLES:</span>
+    <button class="preset-btn active" type="button" aria-pressed="true" data-pattern="0">A-lines only</button>
+    <button class="preset-btn" type="button" aria-pressed="false" data-pattern="1">One vertical artefact</button>
+    <button class="preset-btn" type="button" aria-pressed="false" data-pattern="2">Several vertical artefacts</button>
+    <button class="preset-btn" type="button" aria-pressed="false" data-pattern="3">Confluent vertical artefacts</button>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-swatch" style="background:#5bc0eb;box-shadow:0 0 8px #5bc0eb"></span>Outgoing packet</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#fcd34d;box-shadow:0 0 8px #fcd34d"></span>Reflected echo (each round trip)</div>
+    <div class="legend-item"><span class="legend-swatch" style="background:#fff"></span>Pleural line / stylised vertical artefact</div>
+    <div class="legend-item" style="color:#7a8da3"><em>A-lines are displayed at repeated intervals because delayed echoes are assigned greater depth</em></div>
+  </div>
+
+  <div class="panes">
+    <div class="pane">
+      <div class="pane-header">
+        <span class="pane-title">Conceptual sound-path view</span>
+        <span class="pane-subtitle">Simple A-line model; vertical-artefact mechanism deliberately simplified</span>
+      </div>
+      <canvas id="physicsCanvas" width="800" height="540" role="img" aria-label="Conceptual animation of repeated A-line sound paths and stylised vertical lung artefact sources">Your browser does not support this teaching diagram.</canvas>
+    </div>
+    <div class="pane">
+      <div class="pane-header">
+        <span class="pane-title">Simplified lung-ultrasound display</span>
+        <span class="pane-subtitle">Illustrated examples, not patient images or protocol scores</span>
+      </div>
+      <canvas id="bmodeCanvas" width="800" height="540" role="img" aria-label="Simplified B-mode display showing A-lines or vertical artefacts with the selected pleural-motion state">Your browser does not support this teaching diagram.</canvas>
+    </div>
+  </div>
+
+  <div class="annotation" id="annotation">
+    <strong>A-line reference:</strong> In this simplified model, repeated reflections between the transducer and a strong pleural–lung interface return progressively later. The system assigns those delayed echoes to greater depths, creating horizontal A-lines at approximately regular intervals. An A-line pattern is common in aerated lung but is not, by itself, a diagnosis or proof of normal lung.
+  </div>
+
+  <div class="annotation warning">
+    <strong>Interpretation boundary:</strong> Absence of visible pleural sliding at one site is not specific for pneumothorax. It can occur with other pulmonary, pleural, ventilatory or technical conditions. Conversely, convincing lung sliding or a vertical artefact arising from the pleural line argues against pleural air at that specific point. Pneumothorax assessment requires a validated scanning protocol, multiple sonographic signs and the clinical context; this toggle is not a diagnostic test.<br><br>
+    Vertical artefacts are also non-specific. Their number, distribution, pleural-line appearance and associated direct findings must be interpreted with the examination protocol, patient history and other imaging. This guide does not label a lung field “wet”, grade disease severity or distinguish cardiogenic from non-cardiogenic disease.
+  </div>
+
+  <div class="annotation success">
+    <strong>Recognition checklist:</strong> A conventionally defined B-line is a discrete, hyperechoic vertical artefact that arises from the pleural line, extends to the far field without fading and moves synchronously with pleural motion. Short vertical artefacts or lines that do not arise from the pleural line should not automatically be counted as B-lines.<br><br>
+    <strong>Protocol boundary:</strong> B-line thresholds and regional scoring differ by veterinary protocol, transducer, patient population and study purpose. Apply the definitions and site map of one validated protocol consistently. This conceptual slider intentionally has no numerical B-line score or diagnostic threshold.
+  </div>
+
+  <footer>
+    <strong>Educational illustration only:</strong> This is not procedural or diagnostic guidance. The A-line pathway is a simple reverberation model. The biophysical origin of vertical lung artefacts is complex and remains incompletely resolved; the white columns and moving packets are a teaching convention, not a literal depiction of fluid columns, alveoli or acoustic energy. Speckle, pulse paths, artefact counts and timing are stylised. Real appearances depend on transducer, frequency, focal position, gain, image depth, machine processing, patient positioning, respiratory motion and pathology. Use only as a conceptual artefact-recognition aid.
+  </footer>
+
+</main>
+
+<script>
+(function() {
+  'use strict';
+
+  const physicsCanvas = document.getElementById('physicsCanvas');
+  const bmodeCanvas = document.getElementById('bmodeCanvas');
+  const pCtx = physicsCanvas.getContext('2d');
+  const bCtx = bmodeCanvas.getContext('2d');
+
+  function syncSize(canvas, ctx) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const cssW = rect.width > 10 ? rect.width : (canvas.parentElement.clientWidth || 600);
+    const cssH = rect.height > 10 ? rect.height : 540;
+    const tW = Math.max(1, Math.floor(cssW * dpr));
+    const tH = Math.max(1, Math.floor(cssH * dpr));
+    if (canvas.width !== tW || canvas.height !== tH) {
+      canvas.width = tW; canvas.height = tH;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    return { w: cssW, h: cssH };
+  }
+
+  // ----------------------------------------------------------
+  // State
+  // ----------------------------------------------------------
+  let patternLevel = 0;
+  let glide = true;          // illustrated pleural motion present
+  let paused = true;
+  let t = 0;
+  let lastFrameTime = performance.now();
+  let packets = [];
+  let bLinePackets = [];
+  let lastSpawn = -9999;
+  let bLineColumns = [];
+
+  function stableNoise(index, salt) {
+    const value = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+    return value - Math.floor(value);
+  }
+
+  function recomputeBLines() {
+    bLineColumns = [];
+    const counts = [0, 1, 5, 20];
+    const n = counts[Math.max(0, Math.min(3, Math.round(patternLevel)))];
+    for (let i = 0; i < n; i++) {
+      const seed = patternLevel === 1 ? 0.52 : stableNoise(i + 1, patternLevel + 1);
+      const x = 0.08 + seed * 0.84;
+      const width = patternLevel === 3 ? 0.020 : 0.008 + stableNoise(i + 3, 4) * 0.009;
+      bLineColumns.push({ x, width });
+    }
+  }
+
+  function getScene(w, h) {
+    const probeY = 38;
+    const probeW = w * 0.82;
+    const probeX1 = (w - probeW) / 2;
+    const probeX2 = probeX1 + probeW;
+    const pleuralDepth = (h - probeY) * 0.32;
+    const pleuralY = probeY + pleuralDepth;
+    return { probeY, probeX1, probeX2, pleuralY, pleuralDepth, w, h };
+  }
+
+  function spawnPulse(w, h) {
+    const s = getScene(w, h);
+    const lanes = 6;
+    for (let i = 0; i < lanes; i++) {
+      const x = s.probeX1 + (i + 0.5) * ((s.probeX2 - s.probeX1) / lanes);
+      packets.push({ x, y: s.probeY, vy: 1, energy: 1.0, bounces: 0, type: 'outgoing', birth: t });
+    }
+    if (patternLevel > 0) {
+      for (const col of bLineColumns) {
+        const x = col.x * w;
+        const nPackets = Math.min(3, Math.max(1, Math.round(patternLevel)));
+        for (let i = 0; i < nPackets; i++) {
+          bLinePackets.push({
+            x, y: s.pleuralY + 5 + i * 8,
+            vy: 1, energy: 0.85 + stableNoise(i + bLinePackets.length, 7) * 0.15,
+            type: 'resonance', columnX: x, born: t
+          });
+        }
+      }
+    }
+  }
+
+  function updatePackets(w, h, dt) {
+    const s = getScene(w, h);
+    const speed = 160;
+    const next = [];
+
+    for (const p of packets) {
+      const dy = speed * dt / 1000 * p.vy;
+      p.y += dy;
+      p.energy *= Math.pow(0.9995, Math.abs(dy));
+      if (p.energy < 0.05) continue;
+
+      if (p.type === 'outgoing' && p.y >= s.pleuralY) {
+        next.push({
+          x: p.x, y: s.pleuralY - 1, vy: -1,
+          energy: p.energy * 0.92,
+          type: 'reflected', bounces: p.bounces, birth: t
+        });
+        p.energy *= 0.06;
+        p.vy = 1;
+        if (p.energy > 0.05 && p.y < s.h - 20) next.push(p);
+        continue;
+      }
+      if (p.type === 'reflected' && p.y <= s.probeY) {
+        if (p.bounces < 4) {
+          next.push({
+            x: p.x, y: s.probeY + 1, vy: 1,
+            energy: p.energy * 0.32,
+            type: 'outgoing', bounces: p.bounces + 1, birth: t
+          });
+        }
+        continue;
+      }
+      next.push(p);
+    }
+    packets = next;
+
+    const nextB = [];
+    for (const p of bLinePackets) {
+      const dy = speed * 0.55 * dt / 1000;
+      p.y += dy * (p.vy);
+      p.energy *= 0.9994;
+      if (p.y < s.pleuralY + 4) { p.vy = 1; p.y = s.pleuralY + 4; }
+      if (p.y > s.h - 20) { p.vy = -1; p.y = s.h - 20; }
+      if (p.energy < 0.1 || (t - p.born) > 4000) continue;
+      nextB.push(p);
+    }
+    bLinePackets = nextB;
+  }
+
+  // ----------------------------------------------------------
+  // Physics pane
+  // ----------------------------------------------------------
+  function drawPhysics() {
+    const dims = syncSize(physicsCanvas, pCtx);
+    const w = dims.w, h = dims.h;
+    const s = getScene(w, h);
+
+    pCtx.fillStyle = '#0a0e14';
+    pCtx.fillRect(0, 0, w, h);
+
+    const stGrad = pCtx.createLinearGradient(0, s.probeY, 0, s.pleuralY);
+    stGrad.addColorStop(0, 'rgba(120, 90, 65, 0.28)');
+    stGrad.addColorStop(0.5, 'rgba(94, 74, 58, 0.18)');
+    stGrad.addColorStop(1, 'rgba(74, 58, 46, 0.10)');
+    pCtx.fillStyle = stGrad;
+    pCtx.fillRect(0, s.probeY, w, s.pleuralY - s.probeY);
+
+    pCtx.fillStyle = 'rgba(140, 115, 90, 0.06)';
+    for (let i = 0; i < 80; i++) {
+      const x = (i * 53.7 + 11) % w;
+      const y = s.probeY + ((i * 91.3 + 7) % (s.pleuralY - s.probeY - 8));
+      pCtx.fillRect(x, y, 1.5, 1.5);
+    }
+
+    pCtx.fillStyle = '#060912';
+    pCtx.fillRect(0, s.pleuralY, w, h - s.pleuralY);
+    pCtx.fillStyle = 'rgba(40, 60, 90, 0.10)';
+    for (let i = 0; i < 220; i++) {
+      const x = (i * 67.7 + 13) % w;
+      const y = s.pleuralY + ((i * 91.3 + 7) % (h - s.pleuralY - 4));
+      pCtx.fillRect(x, y, 1, 1);
+    }
+
+    if (patternLevel > 0) {
+      for (const col of bLineColumns) {
+        const cx = col.x * w;
+        const cw = Math.max(6, col.width * w * 4);
+        const grad = pCtx.createLinearGradient(0, s.pleuralY, 0, h);
+        grad.addColorStop(0, `rgba(140, 220, 255, ${0.10 + patternLevel * 0.05})`);
+        grad.addColorStop(1, `rgba(140, 220, 255, ${0.03 + patternLevel * 0.025})`);
+        pCtx.fillStyle = grad;
+        pCtx.fillRect(cx - cw / 2, s.pleuralY, cw, h - s.pleuralY);
+      }
+    }
+
+    // Pleural line — glide shown as a lateral shimmer of the interface
+    const glideOffset = glide ? Math.sin(t / 420) * 6 : 0;
+    pCtx.shadowBlur = 10;
+    pCtx.shadowColor = '#ffffff';
+    pCtx.fillStyle = '#ffffff';
+    pCtx.fillRect(0, s.pleuralY - 1.5, w, 3);
+    pCtx.shadowBlur = 0;
+    // glide markers riding along the pleural line
+    if (glide) {
+      pCtx.fillStyle = 'rgba(34, 197, 94, 0.85)';
+      for (let i = 0; i < 8; i++) {
+        const x = ((i * w / 8) + glideOffset * 6 + w) % w;
+        pCtx.fillRect(x, s.pleuralY - 5, 10, 2);
+      }
+    } else {
+      pCtx.fillStyle = 'rgba(232, 116, 97, 0.85)';
+      for (let i = 0; i < 8; i++) {
+        const x = (i * w / 8);
+        pCtx.fillRect(x, s.pleuralY - 5, 10, 2);
+      }
+    }
+
+    drawProbe(pCtx, s.probeX1, s.probeX2, s.probeY);
+
+    for (const p of packets) drawPacket(pCtx, p);
+    for (const p of bLinePackets) drawBLinePacket(pCtx, p);
+
+    pCtx.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
+    pCtx.textAlign = 'left';
+    pCtx.fillStyle = '#7a8da3';
+    pCtx.fillText('SOFT TISSUE', 12, s.probeY + 16);
+    pCtx.fillStyle = glide ? '#22c55e' : '#e87461';
+    pCtx.fillText(glide ? 'PLEURAL LINE · MOTION PRESENT' : 'PLEURAL LINE · MOTION NOT SHOWN', 12, s.pleuralY - 10);
+    pCtx.fillStyle = '#7a8da3';
+    pCtx.fillText(patternLevel > 0 ? 'STYLISED VERTICAL-ARTEFACT SOURCES' : 'HIGHLY REFLECTIVE PLEURAL–LUNG INTERFACE', 12, s.pleuralY + 16);
+
+    if (patternLevel < 3) {
+      pCtx.setLineDash([3, 4]);
+      pCtx.strokeStyle = 'rgba(252, 211, 77, 0.18)';
+      pCtx.lineWidth = 1;
+      for (let n = 2; n <= 4; n++) {
+        const y = s.probeY + s.pleuralDepth * n;
+        if (y < h - 12) {
+          pCtx.beginPath();
+          pCtx.moveTo(0, y); pCtx.lineTo(w, y);
+          pCtx.stroke();
+          pCtx.fillStyle = 'rgba(252, 211, 77, 0.45)';
+          pCtx.font = '600 9px ' + getComputedStyle(document.body).fontFamily;
+          pCtx.textAlign = 'right';
+          pCtx.fillText(n + '× depth', w - 8, y - 4);
+        }
+      }
+      pCtx.setLineDash([]);
+    }
+  }
+
+  function drawProbe(ctx, x1, x2, y) {
+    ctx.fillStyle = '#1c2535';
+    ctx.fillRect(x1 - 10, y - 32, (x2 - x1) + 20, 32);
+    ctx.strokeStyle = '#3a4a65';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x1 - 10, y - 32, (x2 - x1) + 20, 32);
+    const grad = ctx.createLinearGradient(0, y - 5, 0, y + 1);
+    grad.addColorStop(0, '#5bc0eb');
+    grad.addColorStop(1, 'rgba(91, 192, 235, 0.1)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x1, y - 5, x2 - x1, 5);
+    ctx.fillStyle = '#7a8da3';
+    ctx.font = '600 9.5px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('TRANSDUCER', (x1 + x2) / 2, y - 38);
+  }
+
+  function drawPacket(ctx, p) {
+    const isOut = p.type === 'outgoing';
+    const colour = isOut ? '#5bc0eb' : '#fcd34d';
+    const alpha = Math.min(1, p.energy);
+    const r = 2.6 + Math.sqrt(p.energy) * 2.2;
+
+    ctx.globalAlpha = alpha * 0.35;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y - p.vy * 4, r * 0.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = colour;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+  }
+
+  function drawBLinePacket(ctx, p) {
+    const alpha = Math.min(1, p.energy);
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#ffffff';
+    ctx.globalAlpha = alpha * 0.8;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+  }
+
+  // ----------------------------------------------------------
+  // B-mode pane
+  // ----------------------------------------------------------
+  function drawBMode() {
+    const dims = syncSize(bmodeCanvas, bCtx);
+    const w = dims.w, h = dims.h;
+
+    bCtx.fillStyle = '#000000';
+    bCtx.fillRect(0, 0, w, h);
+
+    const probeY = 28;
+    const fanX1 = w * 0.06;
+    const fanX2 = w * 0.94;
+    const fanW = fanX2 - fanX1;
+    const fanBottom = h - 34;
+    const pleuralDepth = (fanBottom - probeY) * 0.30;
+    const pleuralY = probeY + pleuralDepth;
+
+    bCtx.fillStyle = '#1c2535';
+    bCtx.fillRect(fanX1 - 6, probeY - 16, fanW + 12, 14);
+    bCtx.fillStyle = '#5bc0eb';
+    bCtx.fillRect(fanX1, probeY - 3, fanW, 3);
+
+    bCtx.save();
+    bCtx.beginPath();
+    bCtx.rect(fanX1, probeY, fanW, fanBottom - probeY);
+    bCtx.clip();
+
+    for (let i = 0; i < 600; i++) {
+      const x = fanX1 + stableNoise(i, 11) * fanW;
+      const y = probeY + stableNoise(i, 12) * pleuralDepth;
+      const intensity = 50 + stableNoise(i, 13) * 70;
+      bCtx.fillStyle = `rgb(${Math.floor(intensity)}, ${Math.floor(intensity)}, ${Math.floor(intensity)})`;
+      bCtx.fillRect(x, y, 1, 1);
+    }
+
+    const pleuralGrad = bCtx.createLinearGradient(0, pleuralY - 3, 0, pleuralY + 3);
+    pleuralGrad.addColorStop(0, '#888');
+    pleuralGrad.addColorStop(0.5, '#ffffff');
+    pleuralGrad.addColorStop(1, '#888');
+    bCtx.fillStyle = pleuralGrad;
+    bCtx.fillRect(fanX1, pleuralY - 2, fanW, 4);
+
+    bCtx.fillStyle = '#050505';
+    bCtx.fillRect(fanX1, pleuralY + 2, fanW, fanBottom - pleuralY - 2);
+
+    for (let i = 0; i < 350; i++) {
+      const x = fanX1 + stableNoise(i, 21) * fanW;
+      const y = pleuralY + 4 + stableNoise(i, 22) * (fanBottom - pleuralY - 6);
+      const intensity = 15 + stableNoise(i, 23) * 25;
+      bCtx.fillStyle = `rgb(${Math.floor(intensity)}, ${Math.floor(intensity)}, ${Math.floor(intensity)})`;
+      bCtx.fillRect(x, y, 1, 1);
+    }
+
+    const aLineVisibility = [1, 0.75, 0.40, 0.08][Math.max(0, Math.min(3, Math.round(patternLevel)))];
+    if (aLineVisibility > 0.05) {
+      for (let n = 2; n <= 5; n++) {
+        const y = probeY + pleuralDepth * n;
+        if (y < fanBottom - 4) {
+          const intensity = (0.85 - n * 0.16) * aLineVisibility;
+          if (intensity > 0.05) {
+            const grey = Math.floor(255 * intensity);
+            bCtx.fillStyle = `rgb(${grey}, ${grey}, ${grey})`;
+            bCtx.fillRect(fanX1, y - 1.5, fanW, 3);
+          }
+        }
+      }
+    }
+
+    if (patternLevel > 0) {
+      for (const col of bLineColumns) {
+        const x = fanX1 + col.x * fanW;
+        const halfW = Math.max(2, col.width * fanW);
+        const grad = bCtx.createLinearGradient(0, pleuralY, 0, fanBottom);
+        const peakAlpha = Math.min(1, 0.58 + patternLevel * 0.12);
+        grad.addColorStop(0, `rgba(255,255,255,${peakAlpha})`);
+        grad.addColorStop(0.5, `rgba(255,255,255,${peakAlpha * 0.85})`);
+        grad.addColorStop(1, `rgba(255,255,255,${peakAlpha * 0.7})`);
+        bCtx.fillStyle = grad;
+        bCtx.beginPath();
+        bCtx.moveTo(x - halfW, pleuralY);
+        bCtx.lineTo(x + halfW, pleuralY);
+        bCtx.lineTo(x + halfW * 1.4, fanBottom);
+        bCtx.lineTo(x - halfW * 1.4, fanBottom);
+        bCtx.closePath();
+        bCtx.fill();
+      }
+
+      if (patternLevel >= 3) {
+        bCtx.fillStyle = 'rgba(255,255,255,0.16)';
+        bCtx.fillRect(fanX1, pleuralY + 2, fanW, fanBottom - pleuralY - 2);
+      }
+    }
+
+    bCtx.restore();
+
+    bCtx.strokeStyle = '#2a3a55';
+    bCtx.lineWidth = 1;
+    bCtx.strokeRect(fanX1, probeY, fanW, fanBottom - probeY);
+
+    if (aLineVisibility > 0.5 && patternLevel < 2) {
+      bCtx.font = '600 9px ' + getComputedStyle(document.body).fontFamily;
+      bCtx.textAlign = 'left';
+      bCtx.fillStyle = '#5bc0eb';
+      bCtx.fillText('PLEURAL LINE', fanX2 + 4, pleuralY + 3);
+      for (let n = 2; n <= 4; n++) {
+        const y = probeY + pleuralDepth * n;
+        if (y < fanBottom - 4) {
+          bCtx.fillStyle = '#7a8da3';
+          bCtx.fillText('A' + (n - 1), fanX2 + 4, y + 3);
+        }
+      }
+    }
+
+    // Two-part teaching label: illustrated pattern and pleural-motion state.
+    bCtx.font = '700 11px ' + getComputedStyle(document.body).fontFamily;
+    bCtx.textAlign = 'center';
+    let countText, countColour;
+    if (patternLevel >= 3) {
+      countText = 'CONFLUENT VERTICAL ARTEFACTS · ILLUSTRATED';
+      countColour = '#e87461';
+    } else if (patternLevel >= 2) {
+      countText = 'SEVERAL VERTICAL ARTEFACTS · ILLUSTRATED';
+      countColour = '#fcd34d';
+    } else if (patternLevel >= 1) {
+      countText = 'ONE VERTICAL ARTEFACT · ILLUSTRATED';
+      countColour = '#fcd34d';
+    } else {
+      countText = 'A-LINE PATTERN · ILLUSTRATED';
+      countColour = '#5bc0eb';
+    }
+    bCtx.fillStyle = countColour;
+    bCtx.fillText(countText, fanX1 + fanW / 2, fanBottom + 15);
+
+    // Motion state is displayed without assigning a diagnosis.
+    bCtx.font = '700 11px ' + getComputedStyle(document.body).fontFamily;
+    let glideText, glideColour;
+    glideText = glide ? '+ PLEURAL MOTION PRESENT'
+                      : '+ PLEURAL MOTION NOT SHOWN · NON-SPECIFIC';
+    glideColour = glide ? '#22c55e' : '#e87461';
+    bCtx.fillStyle = glideColour;
+    bCtx.fillText(glideText, fanX1 + fanW / 2, fanBottom + 29);
+  }
+
+  // ----------------------------------------------------------
+  // Annotation
+  // ----------------------------------------------------------
+  function updateAnnotation() {
+    const a = document.getElementById('annotation');
+    a.classList.remove('warning');
+
+    if (patternLevel === 0 && !glide) {
+      a.classList.add('warning');
+      a.innerHTML = '<strong>A-lines with pleural motion not shown:</strong> A-lines can be displayed when the beam meets an aerated pleural–lung interface and may also be present with pleural air. Absence of visible sliding at one point is non-specific. Evaluate for other signs, including lung pulse, vertical artefacts and a lung point when appropriate, using a validated pneumothorax protocol and the clinical context.';
+      return;
+    }
+    if (patternLevel === 0) {
+      a.innerHTML = '<strong>A-line reference:</strong> Repeated echoes return later than the first pleural echo and are assigned progressively greater depth. This produces horizontal lines at approximately regular intervals. The combination of an A-line pattern and pleural motion supports apposition of the pleural surfaces at the scanned point, but does not establish that the lung is otherwise normal.';
+      return;
+    }
+    if (patternLevel === 1) {
+      a.innerHTML = '<strong>One vertical artefact:</strong> This line is drawn as a B-line-like example because it arises at the pleural line and extends to the far field. A single vertical artefact is not a diagnosis. Confirm its origin, persistence and movement in the live clip, then interpret it within the selected veterinary protocol and scanned site.';
+      return;
+    }
+    if (patternLevel === 2) {
+      a.classList.add('warning');
+      a.innerHTML = '<strong>Several vertical artefacts:</strong> Multiple B-line-like artefacts indicate an altered peripheral lung acoustic pattern but are not specific for a cause. Distribution across sites, pleural-line morphology, consolidations, effusion, cardiac findings, respiratory status and the selected protocol determine the clinical interpretation. This illustration deliberately provides no numerical threshold.';
+      return;
+    }
+    a.classList.add('warning');
+    a.innerHTML = '<strong>Confluent vertical artefacts:</strong> Coalescence can obscure horizontal A-lines, but it does not by itself prove alveolar flooding, consolidation or disease severity. Examine the pleural line and look for direct sonographic abnormalities, then integrate the regional pattern with the whole patient. The bright sheet in this widget is intentionally exaggerated.';
+  }
+
+  // ----------------------------------------------------------
+  // Controls
+  // ----------------------------------------------------------
+  const patternSlider = document.getElementById('patternSlider');
+  const patternReadout = document.getElementById('patternReadout');
+  const pauseBtn = document.getElementById('pauseBtn');
+  const glideBtn = document.getElementById('glideBtn');
+  const controlStatus = document.getElementById('controlStatus');
+  const presetButtons = Array.from(document.querySelectorAll('.preset-btn'));
+
+  function patternLabel(s) {
+    return ['A-lines only', 'One vertical artefact', 'Several vertical artefacts', 'Confluent vertical artefacts'][Math.max(0, Math.min(3, Math.round(s)))];
+  }
+
+  function syncSliderUI() {
+    patternSlider.value = patternLevel;
+    patternReadout.textContent = patternLabel(patternLevel);
+    presetButtons.forEach(btn => {
+      const active = Number(btn.dataset.pattern) === patternLevel;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+  }
+
+  function renderAll() {
+    drawPhysics();
+    drawBMode();
+  }
+
+  patternSlider.addEventListener('input', (e) => {
+    patternLevel = Number(e.target.value);
+    recomputeBLines();
+    syncSliderUI();
+    updateAnnotation();
+    controlStatus.textContent = patternLabel(patternLevel) + ' example selected.';
+    renderAll();
+  });
+
+  glideBtn.addEventListener('click', () => {
+    glide = !glide;
+    glideBtn.textContent = 'Pleural motion: ' + (glide ? 'present' : 'not shown');
+    glideBtn.classList.toggle('active', !glide);
+    glideBtn.setAttribute('aria-pressed', String(!glide));
+    updateAnnotation();
+    controlStatus.textContent = 'Pleural motion ' + (glide ? 'present.' : 'not shown; this state is non-specific.');
+    renderAll();
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused;
+    pauseBtn.textContent = paused ? 'Play illustration' : 'Pause illustration';
+    pauseBtn.classList.toggle('active', !paused);
+    pauseBtn.setAttribute('aria-pressed', String(!paused));
+    controlStatus.textContent = paused ? 'Illustration paused.' : 'Illustration playing.';
+    lastFrameTime = performance.now();
+  });
+
+  presetButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      patternLevel = Number(btn.dataset.pattern);
+      recomputeBLines();
+      syncSliderUI();
+      updateAnnotation();
+      controlStatus.textContent = patternLabel(patternLevel) + ' example selected.';
+      renderAll();
+    });
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => { drawPhysics(); drawBMode(); });
+    ro.observe(physicsCanvas);
+    ro.observe(bmodeCanvas);
+  }
+
+  function animate() {
+    const now = performance.now();
+    const dt = Math.min(50, now - lastFrameTime);
+    lastFrameTime = now;
+
+    if (!paused && !document.hidden) {
+      t += dt;
+      const dims = {
+        w: physicsCanvas.getBoundingClientRect().width || 600,
+        h: physicsCanvas.getBoundingClientRect().height || 540
+      };
+      if (t - lastSpawn > 1400) {
+        spawnPulse(dims.w, dims.h);
+        lastSpawn = t;
+      }
+      updatePackets(dims.w, dims.h, dt);
+      drawPhysics();
+      drawBMode();
+    }
+    requestAnimationFrame(animate);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    lastFrameTime = performance.now();
+    if (!document.hidden) renderAll();
+  });
+
+  recomputeBLines();
+  syncSliderUI();
+  updateAnnotation();
+  renderAll();
+  requestAnimationFrame(animate);
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex,nofollow">
+<title>Mirror Image Artefact interactive ultrasound teaching aid</title>
+<!-- Clinical and visual wording approved by Daniel Richmond on 23 August 2026. -->
+<style>
+  :root {
+    --bg: #0a0e14;
+    --panel: #11161f;
+    --panel-2: #161d28;
+    --border: #1f2a3a;
+    --text: #d4e0ef;
+    --text-dim: #7a8da3;
+    --accent: #5bc0eb;
+    --gold: #fcd34d;
+    --coral: #e87461;
+    --coral-bg: rgba(232, 116, 97, 0.12);
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.07);
+    --ghost: #a78bfa;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; overflow-x: hidden; }
+  html, body { width: 100%; background: var(--bg); color: var(--text); font-family: var(--font); min-height: 100vh; -webkit-font-smoothing: antialiased; }
+  body { padding: 24px 20px 32px; background: radial-gradient(ellipse at top, rgba(91,192,235,0.04), transparent 60%), var(--bg); }
+  .container { width: 100%; max-width: 1400px; min-width: 0; margin: 0 auto; }
+
+  header { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+           display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .header-content { flex: 1; min-width: 0; }
+  .brand-logo { width: 104px; height: 104px; border-radius: 4px; flex-shrink: 0; }
+  .eyebrow { color: var(--text-dim); font-size: 11px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px; }
+  h1 { color: var(--accent); font-size: 24px; font-weight: 600; letter-spacing: 0.3px; margin-bottom: 6px; }
+  .subtitle { color: var(--text-dim); font-size: 14px; font-style: italic; }
+
+  .controls { min-width: 0; display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+  .btn { min-height: 44px; background: var(--panel); border: 1px solid #34465f; color: var(--text); padding: 9px 16px; border-radius: 4px; cursor: pointer; font-family: var(--font); font-size: 13px; font-weight: 500; letter-spacing: 0.3px; transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:focus-visible, .toggle-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  .btn.ghost { margin-left: auto; }
+
+  .path-toggle { min-width: 0; display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+  .toggle-label { color: var(--text-dim); font-size: 11px; letter-spacing: 0.5px; margin-right: 4px; }
+  .toggle-btn { min-height: 44px; background: transparent; border: 1px solid #34465f; color: var(--text-dim); padding: 7px 12px; border-radius: 3px; cursor: pointer; font-family: var(--font); font-size: 11px; letter-spacing: 0.3px; transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease; }
+  .toggle-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .toggle-btn.active { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 600; }
+  .toggle-btn.bent.active { background: var(--ghost); border-color: var(--ghost); }
+
+  .legend { min-width: 0; display: flex; gap: 22px; flex-wrap: wrap; margin-bottom: 16px; font-size: 12px; color: var(--text-dim); }
+  .legend-item { min-width: 0; display: flex; align-items: center; gap: 7px; overflow-wrap: anywhere; }
+  .legend-swatch { width: 11px; height: 11px; border-radius: 50%; flex: 0 0 11px; }
+
+  .panes { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+  .pane { width: 100%; min-width: 0; max-width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .pane-header { background: var(--panel-2); padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+  .pane-title { font-size: 11px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--accent); font-weight: 700; }
+  .pane-subtitle { font-size: 11px; color: var(--text-dim); }
+  .pane-title, .pane-subtitle { min-width: 0; overflow-wrap: anywhere; }
+
+  canvas { display: block; width: 100%; max-width: 100%; height: 560px; background: #0a0e14; }
+
+  .metrics { min-width: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .metric { min-width: 0; background: var(--panel); border: 1px solid var(--border); border-radius: 4px; padding: 10px 14px; overflow-wrap: anywhere; }
+  .metric-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); font-weight: 600; margin-bottom: 4px; }
+  .metric-value { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 17px; font-weight: 600; color: var(--accent); }
+  .metric-value.ghost { color: var(--ghost); }
+  .metric-value.gold { color: var(--gold); }
+  .metric-sub { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+  .annotation { min-width: 0; max-width: 100%; overflow-wrap: anywhere; background: var(--panel); border: 1px solid var(--border); border-left: 3px solid var(--accent); padding: 14px 18px; border-radius: 4px; font-size: 13.5px; line-height: 1.6; margin-bottom: 12px; color: var(--text); transition: border-left-color 0.3s ease; }
+  .annotation.warning { border-left-color: var(--coral); background: var(--coral-bg); }
+  .annotation.success { border-left-color: var(--green); background: var(--green-bg); }
+  .annotation strong { color: var(--accent); }
+  .annotation.warning strong { color: var(--coral); }
+  .annotation.success strong { color: var(--green); }
+
+  footer { min-width: 0; max-width: 100%; overflow-wrap: anywhere; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--text-dim); font-size: 11px; line-height: 1.6; }
+  footer strong { color: var(--text); }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+  @media (max-width: 900px) {
+    .panes { grid-template-columns: minmax(0, 1fr); }
+    canvas { height: 440px; }
+    h1 { font-size: 20px; }
+    .brand-logo { width: 88px; height: 88px; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    body { padding: 16px 12px 24px; }
+    header { gap: 10px; }
+    .brand-logo { width: 68px; height: 68px; }
+    .controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+    .btn { width: 100%; min-width: 0; padding: 9px 8px; white-space: normal; }
+    .btn.ghost { margin-left: 0; grid-column: 1 / -1; }
+    .path-toggle { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; }
+    .toggle-label { margin: 0; }
+    .toggle-btn { width: 100%; min-width: 0; white-space: normal; }
+    .legend { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
+    canvas { height: 400px; }
+    .pane-header { align-items: flex-start; gap: 6px; flex-direction: column; }
+    .metrics { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { .btn, .toggle-btn, .annotation { transition: none; } }
+</style>
+</head>
+<body>
+<main class="container">
+
+  <header>
+    <div class="header-content">
+      <div class="eyebrow">Vet Detective · Ultrasound artefact teaching guide</div>
+      <h1>Mirror Image Artefact</h1>
+      <div class="subtitle">How a redirected pulse can return late and be displayed beyond a strong reflector.</div>
+    </div>
+    <img class="brand-logo" src="data:image/png;base64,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" alt="Vet Detective">
+  </header>
+
+  <div class="controls" role="group" aria-label="Mirror image teaching animation controls">
+    <button class="btn active" type="button" data-mode="diaphragm" aria-pressed="true" aria-controls="physicsCanvas bmodeCanvas annotation">Diaphragm · Gallbladder Example</button>
+    <button class="btn" type="button" data-mode="pericardium" aria-pressed="false" aria-controls="physicsCanvas bmodeCanvas annotation">Pericardial Reflector Example</button>
+    <button class="btn ghost" type="button" id="pauseBtn" aria-pressed="false" aria-controls="physicsCanvas">Play</button>
+  </div>
+  <p id="animationStatus" class="sr-only" aria-live="polite" aria-atomic="true">Animation paused. Diaphragm and gallbladder example selected. Both paths shown.</p>
+
+  <div class="path-toggle" role="group" aria-label="Choose which illustrated ultrasound path to show">
+    <span class="toggle-label">SHOW:</span>
+    <button class="toggle-btn active" type="button" data-path="both" aria-pressed="true" aria-controls="physicsCanvas bmodeCanvas">Both paths</button>
+    <button class="toggle-btn" type="button" data-path="direct" aria-pressed="false" aria-controls="physicsCanvas bmodeCanvas">Direct only</button>
+    <button class="toggle-btn bent" type="button" data-path="bent" aria-pressed="false" aria-controls="physicsCanvas bmodeCanvas">Reflected path only</button>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="legend-swatch" aria-hidden="true" style="background:#5bc0eb;box-shadow:0 0 8px #5bc0eb"></span>Direct outgoing path</div>
+    <div class="legend-item"><span class="legend-swatch" aria-hidden="true" style="background:#fcd34d;box-shadow:0 0 8px #fcd34d"></span>Direct returning echo</div>
+    <div class="legend-item"><span class="legend-swatch" aria-hidden="true" style="background:#a78bfa;box-shadow:0 0 8px #a78bfa"></span>Reflected multi-segment path</div>
+    <div class="legend-item"><span class="legend-swatch" aria-hidden="true" style="background:#fff"></span>Strong specular reflector</div>
+  </div>
+
+  <div class="panes">
+    <div class="pane">
+      <div class="pane-header">
+        <span class="pane-title">⬚ Physics View · Two Paths to One Target</span>
+        <span class="pane-subtitle">The reflected route is longer, so its echo returns later.</span>
+      </div>
+      <canvas id="physicsCanvas" width="800" height="560" role="img" aria-label="Animated teaching diagram comparing direct and reflected echo paths from an illustrated short-axis gallbladder or cardiac structure">Your browser does not support this teaching diagram. The written explanation below describes the direct and reflected echo paths.</canvas>
+    </div>
+    <div class="pane">
+      <div class="pane-header">
+        <span class="pane-title">▣ B-Mode View · Displayed Echo Position</span>
+        <span class="pane-subtitle">In this model, the later echo is assigned a greater calculated depth.</span>
+      </div>
+      <canvas id="bmodeCanvas" width="800" height="560" role="img" aria-label="Stylised B-mode image showing true anatomy and a mirror image artefact displayed beyond a strong reflector">Your browser does not support this B-mode teaching diagram. The written explanation below describes the true and artefactual images.</canvas>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">Illustrated direct path</div>
+      <div class="metric-value" id="mDirect">— units</div>
+      <div class="metric-sub">Reference path; not a physical measurement</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Illustrated reflected path</div>
+      <div class="metric-value ghost" id="mBent">— units</div>
+      <div class="metric-sub">Probe → reflector → target → reflector → probe</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Illustrated ghost depth</div>
+      <div class="metric-value ghost" id="mGhost">— units</div>
+      <div class="metric-sub">Calculated from reflected round-trip time</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Relative path difference</div>
+      <div class="metric-value gold" id="mDiff">—%</div>
+      <div class="metric-sub" id="mDiffPct">Reflected versus direct</div>
+    </div>
+  </div>
+
+  <div class="annotation" id="annotation">
+    <strong>Compare the two paths.</strong> The cyan packet follows the direct route to the illustrated target and back. The purple packet follows a longer, multi-segment route involving the strong reflector and the same target. Its echo therefore returns later. Because the imaging system assumes a straight path and a single round trip, it assigns the later echo a greater calculated depth and displays an artefactual copy beyond the reflector.
+  </div>
+
+  <div class="annotation warning">
+    <strong>Clinical interpretation.</strong> A mirror image artefact represents misplaced information from real anatomy; it is not an additional structure. A familiar veterinary example is the gallbladder and surrounding liver displayed beyond the diaphragm in a subxiphoid or cranial abdominal view. The duplicated image may resemble the true structure but can be weaker or distorted. Confirm unexpected anatomy in another imaging plane before diagnosing thoracic pathology or diaphragmatic disruption.
+  </div>
+
+  <div class="annotation success">
+    <strong>How to test the appearance.</strong> Change the imaging plane or beam angle so the strong reflector is no longer in the same path. A mirror image may shift, weaken or disappear, while the real anatomy remains anatomically consistent across views. Review gain and confirm the finding with a complete examination rather than relying on a single image.
+  </div>
+
+  <footer>
+    <strong>Educational illustration only.</strong> Real mirror image artefacts involve angle-dependent, multi-segment reflection from a strong specular interface. Their position, shape and strength depend on reflector geometry, beam angle, attenuation, gain and imaging mode. The displayed path values are relative teaching units, not physical measurements. Use the guide to support complete ultrasound interpretation, not to diagnose from one artefact alone.
+    <br>Mirror Image Artefact · Widget v3 clinical review candidate · 23 August 2026 · Vet Detective ultrasound education library
+  </footer>
+
+</main>
+
+<script>
+(function() {
+  'use strict';
+
+  const physicsCanvas = document.getElementById('physicsCanvas');
+  const bmodeCanvas = document.getElementById('bmodeCanvas');
+  const pCtx = physicsCanvas.getContext('2d');
+  const bCtx = bmodeCanvas.getContext('2d');
+
+  function syncSize(canvas, ctx) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const cssW = rect.width > 10 ? rect.width : (canvas.parentElement.clientWidth || 600);
+    const cssH = rect.height > 10 ? rect.height : 560;
+    const tW = Math.max(1, Math.floor(cssW * dpr));
+    const tH = Math.max(1, Math.floor(cssH * dpr));
+    if (canvas.width !== tW || canvas.height !== tH) {
+      canvas.width = tW; canvas.height = tH;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    return { w: cssW, h: cssH };
+  }
+
+  // ----------------------------------------------------------
+  // State
+  // ----------------------------------------------------------
+  let mode = 'diaphragm';      // 'diaphragm' | 'pericardium'
+  let pathDisplay = 'both';     // 'both' | 'direct' | 'bent'
+  let paused = true;
+  let t = 0;
+  let lastFrameTime = performance.now();
+  let directPackets = [];
+  let bentPackets = [];
+  let lastSpawn = -9999;
+
+  // ----------------------------------------------------------
+  // Scene — mirror is a HORIZONTAL curve below the target
+  // ----------------------------------------------------------
+  function getScene(w, h) {
+    const probeY = 50;
+    const probeW = w * 0.16;
+    const probeCX = w * 0.50;   // probe centred at top
+    const probeX1 = probeCX - probeW / 2;
+    const probeX2 = probeCX + probeW / 2;
+
+    // Mirror is a shallow downward-bulging curve across the full width,
+    // sitting below the target. Cy/R chosen so the arc dips ~10% in the middle.
+    const mirrorTopY = h * 0.62;
+    const mirrorDipY = h * 0.72;
+    const mirrorCurveCy = mirrorTopY - 600; // centre well above (so arc opens downward)
+    const mirrorCurveR = mirrorDipY - mirrorCurveCy;
+
+    // Real target sits between probe and mirror, slightly off-axis
+    const targetCX = probeCX + 90;
+    const targetCY = h * 0.42;
+    const targetR = mode === 'pericardium' ? 22 : 26;
+
+    return {
+      probeY, probeX1, probeX2, probeCX,
+      mirrorTopY, mirrorDipY, mirrorCurveCy, mirrorCurveR,
+      targetCX, targetCY, targetR,
+      w, h
+    };
+  }
+
+  // Y on mirror at given x (lower branch — arc bulges downward)
+  function mirrorY(x, s) {
+    const dx = x - s.w / 2;
+    const rr = s.mirrorCurveR * s.mirrorCurveR - dx * dx;
+    if (rr < 0) return null;
+    return s.mirrorCurveCy + Math.sqrt(rr);
+  }
+
+  // Pick a fixed mirror entry point for the bent path
+  // Choose halfway between probe x and target x, but biased toward target side
+  function getMirrorEntry(s) {
+    const x = s.probeCX + (s.targetCX - s.probeCX) * 0.65;
+    const y = mirrorY(x, s);
+    return { x, y };
+  }
+
+  // ----------------------------------------------------------
+  // Path length calculations
+  // ----------------------------------------------------------
+  function computePaths(s) {
+    const entry = getMirrorEntry(s);
+    // Direct path: probe → target → probe
+    const directOneWay = Math.hypot(s.targetCX - s.probeCX, s.targetCY - s.probeY);
+    const directTotal = directOneWay * 2;
+    // Bent path: probe → entry → target → entry → probe
+    const probeToEntry = Math.hypot(entry.x - s.probeCX, entry.y - s.probeY);
+    const entryToTarget = Math.hypot(s.targetCX - entry.x, s.targetCY - entry.y);
+    const bentTotal = (probeToEntry + entryToTarget) * 2;
+    // Canvas-relative teaching scale. These are not physical measurements.
+    const dims = physicsCanvas.getBoundingClientRect();
+    const pxPerUnit = (dims.height || 560) / 100;
+    return {
+      entry,
+      directUnits: directTotal / pxPerUnit,
+      bentUnits: bentTotal / pxPerUnit,
+      ghostDepthUnits: (bentTotal / 2) / pxPerUnit,
+      directOneWayPx: directOneWay,
+      bentOneWayPx: probeToEntry + entryToTarget,
+      pxPerUnit
+    };
+  }
+
+  // ----------------------------------------------------------
+  // Packet spawning
+  // ----------------------------------------------------------
+  function spawnPulse(w, h) {
+    const s = getScene(w, h);
+    const entry = getMirrorEntry(s);
+
+    if (pathDisplay !== 'bent') {
+      // Direct outgoing — toward target
+      const dx = s.targetCX - s.probeCX;
+      const dy = s.targetCY - s.probeY;
+      const len = Math.hypot(dx, dy);
+      directPackets.push({
+        x: s.probeCX, y: s.probeY,
+        vx: dx / len, vy: dy / len,
+        energy: 1.0, type: 'out_direct',
+        hitTarget: false, birth: t
+      });
+    }
+
+    if (pathDisplay !== 'direct') {
+      // Bent outgoing — toward mirror entry
+      const dx = entry.x - s.probeCX;
+      const dy = entry.y - s.probeY;
+      const len = Math.hypot(dx, dy);
+      bentPackets.push({
+        x: s.probeCX, y: s.probeY,
+        vx: dx / len, vy: dy / len,
+        energy: 1.0, phase: 0, // 0:out→mirror 1:mirror→target 2:target→mirror 3:mirror→probe
+        mirrorEntry: null, birth: t
+      });
+    }
+  }
+
+  // ----------------------------------------------------------
+  // Update packets
+  // ----------------------------------------------------------
+  function updatePackets(w, h, dt) {
+    const s = getScene(w, h);
+    const speed = 180;  // px/sec
+    const step = speed * dt / 1000;
+
+    // ---- Direct packets ----
+    const nextDirect = [];
+    for (const p of directPackets) {
+      p.x += p.vx * step;
+      p.y += p.vy * step;
+      p.energy *= 0.999;
+      if (p.energy < 0.04 || p.x < -10 || p.x > w + 10 || p.y > h + 10 || p.y < -10) continue;
+
+      if (p.type === 'out_direct' && !p.hitTarget) {
+        if (Math.hypot(p.x - s.targetCX, p.y - s.targetCY) < s.targetR) {
+          p.hitTarget = true;
+          // Spawn return packet
+          const dx = s.probeCX - s.targetCX;
+          const dy = s.probeY - s.targetCY;
+          const len = Math.hypot(dx, dy);
+          nextDirect.push({
+            x: s.targetCX, y: s.targetCY,
+            vx: dx / len, vy: dy / len,
+            energy: p.energy * 0.75,
+            type: 'return_direct', birth: t
+          });
+          continue;
+        }
+      }
+      if (p.type === 'return_direct' && p.y < s.probeY + 2) continue;
+      nextDirect.push(p);
+    }
+    directPackets = nextDirect;
+
+    // ---- Bent packets ----
+    const nextBent = [];
+    for (const p of bentPackets) {
+      p.x += p.vx * step;
+      p.y += p.vy * step;
+      p.energy *= 0.999;
+      if (p.energy < 0.04 || p.x < -20 || p.x > w + 20 || p.y > h + 20 || p.y < -20) continue;
+
+      // PHASE 0: out toward mirror
+      if (p.phase === 0) {
+        const ym = mirrorY(p.x, s);
+        if (ym !== null && p.y >= ym) {
+          p.mirrorEntry = { x: p.x, y: ym };
+          p.y = ym;
+          const dx = s.targetCX - p.x;
+          const dy = s.targetCY - p.y;
+          const len = Math.hypot(dx, dy);
+          p.vx = dx / len; p.vy = dy / len;
+          p.energy *= 0.75;
+          p.phase = 1;
+          nextBent.push(p);
+          continue;
+        }
+      }
+      // PHASE 1: mirror → target
+      if (p.phase === 1) {
+        if (Math.hypot(p.x - s.targetCX, p.y - s.targetCY) < s.targetR) {
+          p.x = s.targetCX; p.y = s.targetCY;
+          const dx = p.mirrorEntry.x - s.targetCX;
+          const dy = p.mirrorEntry.y - s.targetCY;
+          const len = Math.hypot(dx, dy);
+          p.vx = dx / len; p.vy = dy / len;
+          p.energy *= 0.65;
+          p.phase = 2;
+          nextBent.push(p);
+          continue;
+        }
+      }
+      // PHASE 2: target → mirror
+      if (p.phase === 2) {
+        const ym = mirrorY(p.x, s);
+        if (ym !== null && p.y >= ym - 1) {
+          p.x = p.mirrorEntry.x; p.y = p.mirrorEntry.y;
+          const dx = s.probeCX - p.x;
+          const dy = s.probeY - p.y;
+          const len = Math.hypot(dx, dy);
+          p.vx = dx / len; p.vy = dy / len;
+          p.energy *= 0.75;
+          p.phase = 3;
+          nextBent.push(p);
+          continue;
+        }
+      }
+      // PHASE 3: mirror → probe
+      if (p.phase === 3 && p.y < s.probeY + 2) continue;
+      nextBent.push(p);
+    }
+    bentPackets = nextBent;
+  }
+
+  // ----------------------------------------------------------
+  // Drawing — Physics pane
+  // ----------------------------------------------------------
+  function drawPhysics() {
+    const dims = syncSize(physicsCanvas, pCtx);
+    const w = dims.w, h = dims.h;
+    const s = getScene(w, h);
+    const paths = computePaths(s);
+
+    pCtx.fillStyle = '#0a0e14';
+    pCtx.fillRect(0, 0, w, h);
+
+    // Tissue ABOVE mirror — warm soft tissue (where probe + target live)
+    drawTissueAboveMirror(pCtx, s);
+
+    // Tissue BEYOND mirror — dark aerated lung
+    drawBeyondMirror(pCtx, s);
+
+    // Faint speckle in soft tissue
+    pCtx.fillStyle = 'rgba(140, 115, 90, 0.06)';
+    for (let i = 0; i < 220; i++) {
+      const x = (i * 53.7 + 11) % w;
+      const y = s.probeY + ((i * 91.3 + 7) % (h - s.probeY - 4));
+      const ym = mirrorY(x, s);
+      if (ym !== null && y < ym - 2) pCtx.fillRect(x, y, 1.5, 1.5);
+    }
+
+    // Mirror curve
+    drawMirror(pCtx, s);
+
+    // Path traces — dashed reference lines
+    if (pathDisplay !== 'bent') drawDirectPathTrace(pCtx, s);
+    if (pathDisplay !== 'direct') drawBentPathTrace(pCtx, s, paths.entry);
+
+    // Real target
+    drawRealTarget(pCtx, s);
+
+    // Probe
+    drawProbe(pCtx, s.probeX1, s.probeX2, s.probeY);
+
+    // Packets
+    if (pathDisplay !== 'bent') {
+      for (const p of directPackets) drawDirectPacket(pCtx, p);
+    }
+    if (pathDisplay !== 'direct') {
+      for (const p of bentPackets) drawBentPacket(pCtx, p);
+    }
+
+    // Distance ruler bottom-left
+    drawDistanceRuler(pCtx, paths, s, w, h);
+
+    // Compartment labels
+    pCtx.font = '600 10px ' + getComputedStyle(document.body).fontFamily;
+    pCtx.textAlign = 'left';
+    if (mode === 'diaphragm') {
+      pCtx.fillStyle = '#7a8da3';
+      pCtx.fillText('CRANIAL ABDOMEN  ·  liver', 14, s.probeY + 18);
+      pCtx.fillStyle = '#ffffff';
+      pCtx.fillText('DIAPHRAGM (mirror)', 14, s.mirrorTopY - 10);
+      pCtx.fillStyle = '#7a8da3';
+      pCtx.fillText('THORACIC CAVITY  ·  aerated lung beyond', 14, h - 14);
+    } else {
+      pCtx.fillStyle = '#7a8da3';
+      pCtx.fillText('THORACIC WINDOW  ·  cardiac soft tissue', 14, s.probeY + 18);
+      pCtx.fillStyle = '#ffffff';
+      pCtx.fillText('PERICARDIUM / LUNG (mirror)', 14, s.mirrorTopY - 10);
+      pCtx.fillStyle = '#7a8da3';
+      pCtx.fillText('AERATED LUNG BEYOND', 14, h - 14);
+    }
+  }
+
+  function drawTissueAboveMirror(ctx, s) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, s.probeY);
+    ctx.lineTo(s.w, s.probeY);
+    ctx.lineTo(s.w, s.h);
+    // Trace down the mirror curve from right edge to left edge along the upper side
+    for (let x = s.w; x >= 0; x -= 4) {
+      const ym = mirrorY(x, s);
+      if (ym !== null) ctx.lineTo(x, ym);
+      else ctx.lineTo(x, s.h);
+    }
+    ctx.lineTo(0, s.h);
+    ctx.closePath();
+    ctx.clip();
+    const grad = ctx.createLinearGradient(0, s.probeY, 0, s.mirrorTopY);
+    grad.addColorStop(0, 'rgba(120, 90, 65, 0.28)');
+    grad.addColorStop(0.5, 'rgba(94, 74, 58, 0.18)');
+    grad.addColorStop(1, 'rgba(74, 58, 46, 0.10)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, s.probeY, s.w, s.h);
+    ctx.restore();
+  }
+
+  function drawBeyondMirror(ctx, s) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, s.h);
+    for (let x = 0; x <= s.w; x += 4) {
+      const ym = mirrorY(x, s);
+      if (ym !== null) ctx.lineTo(x, ym);
+      else ctx.lineTo(x, s.h);
+    }
+    ctx.lineTo(s.w, s.h);
+    ctx.closePath();
+    ctx.clip();
+    ctx.fillStyle = '#060912';
+    ctx.fillRect(0, 0, s.w, s.h);
+    ctx.fillStyle = 'rgba(40, 60, 90, 0.10)';
+    for (let i = 0; i < 220; i++) {
+      const x = (i * 67.7 + 13) % s.w;
+      const y = (i * 91.3 + 7) % s.h;
+      ctx.fillRect(x, y, 1, 1);
+    }
+    ctx.restore();
+  }
+
+  function drawMirror(ctx, s) {
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = '#ffffff';
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    let started = false;
+    for (let x = 0; x <= s.w; x += 2) {
+      const ym = mirrorY(x, s);
+      if (ym === null) continue;
+      if (!started) { ctx.moveTo(x, ym); started = true; }
+      else ctx.lineTo(x, ym);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+  }
+
+  function drawDirectPathTrace(ctx, s) {
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = 'rgba(91, 192, 235, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(s.probeCX, s.probeY);
+    ctx.lineTo(s.targetCX, s.targetCY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawBentPathTrace(ctx, s, entry) {
+    ctx.setLineDash([4, 5]);
+    ctx.strokeStyle = 'rgba(167, 139, 250, 0.4)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(s.probeCX, s.probeY);
+    ctx.lineTo(entry.x, entry.y);
+    ctx.lineTo(s.targetCX, s.targetCY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    // Small purple glow on the mirror entry point
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = '#a78bfa';
+    ctx.fillStyle = 'rgba(167, 139, 250, 0.55)';
+    ctx.beginPath();
+    ctx.arc(entry.x, entry.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  function drawRealTarget(ctx, s) {
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = mode === 'pericardium' ? 'rgba(232, 116, 97, 0.45)' : 'rgba(180, 130, 90, 0.5)';
+    const grad = ctx.createRadialGradient(s.targetCX - s.targetR * 0.3, s.targetCY - s.targetR * 0.3, 0, s.targetCX, s.targetCY, s.targetR);
+    if (mode === 'pericardium') {
+      grad.addColorStop(0, '#f5a99a');
+      grad.addColorStop(1, '#8a3424');
+    } else {
+      grad.addColorStop(0, '#091525');
+      grad.addColorStop(1, '#02070d');
+    }
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(s.targetCX, s.targetCY, s.targetR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    if (mode === 'diaphragm') {
+      ctx.strokeStyle = '#d8e4ee';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    }
+
+    // Label
+    ctx.font = '700 11px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#22c55e';
+    const label = mode === 'pericardium' ? 'CARDIAC STRUCTURE (real)' : 'GALLBLADDER (real · short axis)';
+    ctx.fillText(label, s.targetCX + s.targetR + 6, s.targetCY + 4);
+  }
+
+  function drawProbe(ctx, x1, x2, y) {
+    ctx.fillStyle = '#1c2535';
+    ctx.fillRect(x1 - 10, y - 32, (x2 - x1) + 20, 32);
+    ctx.strokeStyle = '#3a4a65';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(x1 - 10, y - 32, (x2 - x1) + 20, 32);
+    const grad = ctx.createLinearGradient(0, y - 5, 0, y + 1);
+    grad.addColorStop(0, '#5bc0eb');
+    grad.addColorStop(1, 'rgba(91, 192, 235, 0.1)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(x1, y - 5, x2 - x1, 5);
+    ctx.fillStyle = '#7a8da3';
+    ctx.font = '600 9.5px ' + getComputedStyle(document.body).fontFamily;
+    ctx.textAlign = 'center';
+    ctx.fillText('TRANSDUCER', (x1 + x2) / 2, y - 38);
+  }
+
+  function drawDirectPacket(ctx, p) {
+    const isOut = p.type === 'out_direct';
+    const colour = isOut ? '#5bc0eb' : '#fcd34d';
+    const alpha = Math.min(1, p.energy);
+    const r = 3.2 + Math.sqrt(p.energy) * 2.0;
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = colour;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+  }
+
+  function drawBentPacket(ctx, p) {
+    // Purple for the ENTIRE bent path journey — all phases 0–3
+    const colour = '#a78bfa';
+    const alpha = Math.min(1, p.energy);
+    const r = 3.2 + Math.sqrt(p.energy) * 2.0;
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = colour;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = colour;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+  }
+
+  // ----------------------------------------------------------
+  // Distance ruler — live comparison of direct vs bent
+  // ----------------------------------------------------------
+  function drawDistanceRuler(ctx, paths, s, w, h) {
+    const x = 14, y = h - 90;
+    const barW = 230, barH = 12;
+
+    // Background pill
+    ctx.fillStyle = 'rgba(17, 22, 31, 0.85)';
+    ctx.strokeStyle = '#1f2a3a';
+    ctx.lineWidth = 1;
+    roundRect(ctx, x - 6, y - 18, barW + 130, 68, 4);
+    ctx.fill();
+    ctx.stroke();
+
+    // Heading
+    ctx.font = '700 10px ' + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = '#7a8da3';
+    ctx.textAlign = 'left';
+    ctx.fillText('ROUND-TRIP PATH LENGTH', x, y - 5);
+
+    // Direct bar (cyan)
+    const maxUnits = Math.max(paths.directUnits, paths.bentUnits) * 1.05;
+    const directBarPx = (paths.directUnits / maxUnits) * barW;
+    ctx.fillStyle = 'rgba(91, 192, 235, 0.35)';
+    ctx.fillRect(x, y + 4, barW, barH);
+    ctx.fillStyle = '#5bc0eb';
+    ctx.fillRect(x, y + 4, directBarPx, barH);
+    ctx.font = '600 10px ui-monospace, monospace';
+    ctx.fillStyle = '#5bc0eb';
+    ctx.textAlign = 'left';
+    ctx.fillText('Direct ' + paths.directUnits.toFixed(0) + ' units', x + barW + 8, y + 14);
+
+    // Bent bar (purple)
+    const bentBarPx = (paths.bentUnits / maxUnits) * barW;
+    ctx.fillStyle = 'rgba(167, 139, 250, 0.35)';
+    ctx.fillRect(x, y + 22, barW, barH);
+    ctx.fillStyle = '#a78bfa';
+    ctx.fillRect(x, y + 22, bentBarPx, barH);
+    ctx.fillStyle = '#a78bfa';
+    ctx.fillText('Reflected ' + paths.bentUnits.toFixed(0) + ' units', x + barW + 8, y + 32);
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // ----------------------------------------------------------
+  // B-mode pane
+  // ----------------------------------------------------------
+  function drawBMode() {
+    const dims = syncSize(bmodeCanvas, bCtx);
+    const w = dims.w, h = dims.h;
+    const s = getScene(w, h);
+    const paths = computePaths(s);
+
+    bCtx.fillStyle = '#000000';
+    bCtx.fillRect(0, 0, w, h);
+
+    const probeY = 28;
+    const fanX1 = w * 0.06;
+    const fanX2 = w * 0.94;
+    const fanW = fanX2 - fanX1;
+    const fanBot = h - 22;
+    const fanH = fanBot - probeY;
+
+    // Probe strip
+    bCtx.fillStyle = '#1c2535';
+    bCtx.fillRect(fanX1 - 6, probeY - 16, fanW + 12, 14);
+    bCtx.fillStyle = '#5bc0eb';
+    bCtx.fillRect(fanX1, probeY - 3, fanW, 3);
+
+    bCtx.save();
+    bCtx.beginPath();
+    bCtx.rect(fanX1, probeY, fanW, fanH);
+    bCtx.clip();
+
+    // Map from physics space to B-mode space
+    // We linearly map physics x and y of points along the central beam axis
+    const physW = s.w, physH = s.h;
+    function toBX(physX) { return fanX1 + (physX / physW) * fanW; }
+    function toBY(physY) { return probeY + ((physY - s.probeY) / (physH - s.probeY)) * fanH; }
+
+    // Tissue speckle above the mirror
+    for (let i = 0; i < 1100; i++) {
+      const physX = Math.random() * physW;
+      const physY = s.probeY + Math.random() * (physH - s.probeY);
+      const yMir = mirrorY(physX, s);
+      const aboveMirror = yMir === null || physY < yMir;
+      if (aboveMirror) {
+        const x = toBX(physX), y = toBY(physY);
+        const depthFrac = (y - probeY) / fanH;
+        const intensity = (40 + Math.random() * 55) * (1 - depthFrac * 0.25);
+        const v = Math.floor(intensity);
+        bCtx.fillStyle = `rgb(${v},${v},${v})`;
+        bCtx.fillRect(x, y, 1, 1);
+      }
+    }
+
+    // Sparse speckle BELOW the mirror (the ghost zone) — slight enhancement near ghost
+    const ghostBy = toBY(s.probeY) + (paths.ghostDepthUnits / 100) * fanH;
+    for (let i = 0; i < 700; i++) {
+      const physX = Math.random() * physW;
+      const physY = s.probeY + Math.random() * (physH - s.probeY);
+      const yMir = mirrorY(physX, s);
+      const belowMirror = yMir !== null && physY > yMir;
+      if (belowMirror) {
+        const x = toBX(physX), y = toBY(physY);
+        const intensity = 15 + Math.random() * 25;
+        const v = Math.floor(intensity);
+        bCtx.fillStyle = `rgb(${v},${v},${v})`;
+        bCtx.fillRect(x, y, 1, 1);
+      }
+    }
+
+    // Mirror line — bright white curve
+    bCtx.strokeStyle = '#ffffff';
+    bCtx.lineWidth = 2.5;
+    bCtx.shadowBlur = 8;
+    bCtx.shadowColor = '#ffffff';
+    bCtx.beginPath();
+    let started = false;
+    for (let physX = 0; physX <= physW; physX += 3) {
+      const physY = mirrorY(physX, s);
+      if (physY === null) continue;
+      const bx = toBX(physX), by = toBY(physY);
+      if (!started) { bCtx.moveTo(bx, by); started = true; }
+      else bCtx.lineTo(bx, by);
+    }
+    bCtx.stroke();
+    bCtx.shadowBlur = 0;
+
+    // Real target — only shown when direct path is active or both
+    if (pathDisplay !== 'bent') {
+      const rx = toBX(s.targetCX), ry = toBY(s.targetCY);
+      const rr = s.targetR * (fanH / (physH - s.probeY));
+      bCtx.shadowBlur = 14;
+      bCtx.shadowColor = mode === 'diaphragm' ? 'rgba(220, 235, 245, 0.35)' : 'rgba(220, 180, 140, 0.5)';
+      const grad = bCtx.createRadialGradient(rx - rr * 0.3, ry - rr * 0.3, 0, rx, ry, rr);
+      if (mode === 'diaphragm') {
+        grad.addColorStop(0, '#070b10');
+        grad.addColorStop(1, '#000000');
+      } else {
+        grad.addColorStop(0, '#ddd');
+        grad.addColorStop(1, '#555');
+      }
+      bCtx.fillStyle = grad;
+      bCtx.beginPath();
+      bCtx.arc(rx, ry, rr, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.shadowBlur = 0;
+      if (mode === 'diaphragm') {
+        bCtx.strokeStyle = '#d8e4ee';
+        bCtx.lineWidth = 1.6;
+        bCtx.stroke();
+      }
+      bCtx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
+      bCtx.textAlign = 'left';
+      bCtx.fillStyle = '#22c55e';
+      bCtx.fillText(mode === 'diaphragm' ? 'REAL GALLBLADDER' : 'REAL CARDIAC TARGET', rx + rr + 6, ry + 4);
+    }
+
+    // Ghost target — only shown when bent path is active or both
+    // Position: along the initial beam direction (from probe toward the mirror entry)
+    // at a distance equal to the one-way bent length
+    if (pathDisplay !== 'direct') {
+      // Direction from probe centre toward mirror entry, in physics space
+      const dx = paths.entry.x - s.probeCX;
+      const dy = paths.entry.y - s.probeY;
+      const len = Math.hypot(dx, dy);
+      const ux = dx / len, uy = dy / len;
+      // Ghost in physics space at one-way bent distance from probe along that direction
+      const ghostPhysX = s.probeCX + ux * paths.bentOneWayPx;
+      const ghostPhysY = s.probeY + uy * paths.bentOneWayPx;
+      const gr = s.targetR * (fanH / (physH - s.probeY)) * 0.92;
+      const gx = toBX(ghostPhysX);
+      const calculatedGy = toBY(ghostPhysY);
+      // Teaching composition: keep exactly half of the gallbladder visible at the
+      // lower scan boundary. The path metrics still report the calculated depth.
+      const gy = mode === 'diaphragm' ? fanBot : calculatedGy;
+
+      bCtx.shadowBlur = 12;
+      bCtx.shadowColor = 'rgba(167, 139, 250, 0.5)';
+      const grad = bCtx.createRadialGradient(gx - gr * 0.3, gy - gr * 0.3, 0, gx, gy, gr);
+      if (mode === 'diaphragm') {
+        grad.addColorStop(0, 'rgba(12, 15, 24, 0.95)');
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0.92)');
+      } else {
+        grad.addColorStop(0, 'rgba(180, 165, 220, 0.95)');
+        grad.addColorStop(1, 'rgba(60, 50, 90, 0.85)');
+      }
+      bCtx.globalAlpha = 0.85;
+      bCtx.fillStyle = grad;
+      bCtx.beginPath();
+      bCtx.arc(gx, gy, gr, 0, Math.PI * 2);
+      bCtx.fill();
+      bCtx.globalAlpha = 1;
+      bCtx.shadowBlur = 0;
+      // Dashed outline
+      bCtx.strokeStyle = '#a78bfa';
+      bCtx.lineWidth = 1.5;
+      bCtx.setLineDash([4, 3]);
+      bCtx.beginPath();
+      bCtx.arc(gx, gy, gr, 0, Math.PI * 2);
+      bCtx.stroke();
+      bCtx.setLineDash([]);
+      // Label
+      bCtx.font = '600 11px ' + getComputedStyle(document.body).fontFamily;
+      bCtx.textAlign = 'left';
+      bCtx.fillStyle = '#a78bfa';
+      bCtx.fillText(mode === 'diaphragm' ? 'MIRRORED GALLBLADDER' : 'MIRRORED CARDIAC TARGET', gx + gr + 6, gy + 4);
+
+      // Gold arrow showing the depth-mapping logic
+      // From real target depth down to ghost depth in screen space — visualises "echo arrived later → plotted deeper"
+      if (pathDisplay === 'both') {
+        const realY = toBY(s.targetCY);
+        const ghostY = gy;
+        // Vertical arrow at mid-x between target and ghost
+        const arrowX = (toBX(s.targetCX) + gx) / 2;
+        bCtx.strokeStyle = '#fcd34d';
+        bCtx.lineWidth = 2;
+        bCtx.setLineDash([2, 3]);
+        bCtx.beginPath();
+        bCtx.moveTo(arrowX, realY);
+        bCtx.lineTo(arrowX, ghostY);
+        bCtx.stroke();
+        bCtx.setLineDash([]);
+        // Arrowhead
+        bCtx.fillStyle = '#fcd34d';
+        bCtx.beginPath();
+        bCtx.moveTo(arrowX, ghostY);
+        bCtx.lineTo(arrowX - 5, ghostY - 8);
+        bCtx.lineTo(arrowX + 5, ghostY - 8);
+        bCtx.closePath();
+        bCtx.fill();
+        // Label
+        const midY = (realY + ghostY) / 2;
+        const label = '+' + (paths.ghostDepthUnits - paths.directUnits / 2).toFixed(0) + ' illustrated units';
+        bCtx.font = '700 11px ' + getComputedStyle(document.body).fontFamily;
+        bCtx.textAlign = 'left';
+        const lblW = bCtx.measureText(label).width;
+        bCtx.fillStyle = 'rgba(10, 14, 20, 0.9)';
+        bCtx.fillRect(arrowX + 8, midY - 8, lblW + 10, 16);
+        bCtx.fillStyle = '#fcd34d';
+        bCtx.fillText(label, arrowX + 13, midY + 4);
+      }
+    }
+
+    bCtx.restore();
+
+    // Frame
+    bCtx.strokeStyle = '#2a3a55';
+    bCtx.lineWidth = 1;
+    bCtx.strokeRect(fanX1, probeY, fanW, fanH);
+
+    // Bottom legend
+    bCtx.font = '700 11px ' + getComputedStyle(document.body).fontFamily;
+    bCtx.fillStyle = '#a78bfa';
+    bCtx.textAlign = 'center';
+    if (pathDisplay !== 'direct') {
+      bCtx.fillText(mode === 'diaphragm' ? 'MIRRORED GALLBLADDER · ARTEFACT BEYOND DIAPHRAGM' : 'MIRRORED CARDIAC STRUCTURE · ARTEFACT BEYOND PERICARDIUM',
+                    fanX1 + fanW / 2, fanBot + 16);
+    }
+  }
+
+  // ----------------------------------------------------------
+  // UI updates
+  // ----------------------------------------------------------
+  function updateMetrics() {
+    const dims = physicsCanvas.getBoundingClientRect();
+    const s = getScene(dims.width || 700, dims.height || 560);
+    const paths = computePaths(s);
+    document.getElementById('mDirect').textContent = paths.directUnits.toFixed(0) + ' units';
+    document.getElementById('mBent').textContent = paths.bentUnits.toFixed(0) + ' units';
+    document.getElementById('mGhost').textContent = paths.ghostDepthUnits.toFixed(0) + ' units';
+    const diff = paths.bentUnits - paths.directUnits;
+    const diffPct = (diff / paths.directUnits) * 100;
+    document.getElementById('mDiff').textContent = '+' + diffPct.toFixed(0) + '%';
+    document.getElementById('mDiffPct').textContent = 'Reflected path is ' + diffPct.toFixed(0) + '% longer';
+  }
+
+  function updateAnnotation() {
+    const a = document.getElementById('annotation');
+    if (mode === 'diaphragm') {
+      a.innerHTML = '<strong>Diaphragm and gallbladder example.</strong> A strong specular interface at the diaphragm–lung boundary can redirect part of the transmitted pulse toward the real gallbladder and surrounding hepatic tissue. The reflected multi-segment route is longer than the direct route, so its echo returns later. The system assumes a straight, single-reflection path and assigns that echo a greater calculated depth, creating an apparent mirrored gallbladder beyond the diaphragm. The short-axis gallbladder is simplified as a circular anechoic structure with an echogenic wall; its mirrored copy may be weaker or distorted and should be checked in another imaging plane.';
+    } else {
+      a.innerHTML = '<strong>Pericardial reflector example.</strong> In cardiac imaging, a bright specular interface can redirect sound toward real cardiac or vascular anatomy and back to the transducer along a longer route. The delayed echo may be displayed as duplicated information distal to the reflector. Treat this as a teaching example rather than a claim that every duplicated cardiac boundary has the same cause: review the reflector, image in another plane and confirm the anatomy across the examination.';
+    }
+  }
+
+  const animationStatus = document.getElementById('animationStatus');
+  const pauseBtn = document.getElementById('pauseBtn');
+
+  function updatePlaybackControl(message) {
+    pauseBtn.textContent = paused ? 'Play' : 'Pause';
+    pauseBtn.setAttribute('aria-pressed', String(!paused));
+    if (message) animationStatus.textContent = message;
+  }
+
+  // ----------------------------------------------------------
+  // Controls
+  // ----------------------------------------------------------
+  document.querySelectorAll('.btn[data-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.btn[data-mode]').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      mode = btn.dataset.mode;
+      directPackets = []; bentPackets = [];
+      lastSpawn = t - 800;
+      updateAnnotation();
+      updateMetrics();
+      drawPhysics();
+      drawBMode();
+      animationStatus.textContent = `${btn.textContent.trim()} selected. Animation ${paused ? 'paused' : 'playing'}.`;
+    });
+  });
+
+  document.querySelectorAll('.toggle-btn[data-path]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.toggle-btn[data-path]').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+      pathDisplay = btn.dataset.path;
+      directPackets = []; bentPackets = [];
+      lastSpawn = t - 800;
+      drawPhysics();
+      drawBMode();
+      animationStatus.textContent = `${btn.textContent.trim()} selected. Animation ${paused ? 'paused' : 'playing'}.`;
+    });
+  });
+
+  pauseBtn.addEventListener('click', () => {
+    paused = !paused;
+    updatePlaybackControl(paused ? 'Animation paused.' : 'Animation playing.');
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !paused) {
+      paused = true;
+      updatePlaybackControl('Animation paused because the page is no longer visible.');
+    }
+  });
+
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => { drawPhysics(); drawBMode(); updateMetrics(); });
+    ro.observe(physicsCanvas);
+    ro.observe(bmodeCanvas);
+  }
+
+  // ----------------------------------------------------------
+  // Animation loop
+  // ----------------------------------------------------------
+  function animate() {
+    const now = performance.now();
+    const dt = Math.min(50, now - lastFrameTime);
+    lastFrameTime = now;
+    if (!paused) {
+      t += dt;
+      const dims = {
+        w: physicsCanvas.getBoundingClientRect().width || 700,
+        h: physicsCanvas.getBoundingClientRect().height || 560
+      };
+      if (t - lastSpawn > 1700) {
+        spawnPulse(dims.w, dims.h);
+        lastSpawn = t;
+      }
+      updatePackets(dims.w, dims.h, dt);
+      drawPhysics();
+      drawBMode();
+    }
+    requestAnimationFrame(animate);
+  }
+
+  requestAnimationFrame(() => {
+    updateAnnotation();
+    updateMetrics();
+    drawPhysics();
+    drawBMode();
+    updatePlaybackControl();
+    animate();
+  });
+
+})();
+</script>
+</body>
+</html>

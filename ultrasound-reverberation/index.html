@@ -743,5 +743,30 @@
 
 })();
 </script>
+
+<!-- Vet Detective iframe height handshake: reports layout only; no user or patient data. -->
+<script>
+(() => {
+  if (window.parent === window) return;
+  const sendHeight = () => {
+    const height = Math.max(
+      document.documentElement ? document.documentElement.scrollHeight : 0,
+      document.body ? document.body.scrollHeight : 0
+    );
+    window.parent.postMessage({
+      type: "vd-education-height",
+      slug: "ultrasound-reverberation",
+      height
+    }, "*");
+  };
+  window.addEventListener("load", sendHeight, { once: true });
+  window.addEventListener("resize", sendHeight);
+  if ("ResizeObserver" in window) {
+    const observer = new ResizeObserver(sendHeight);
+    observer.observe(document.documentElement);
+  }
+  requestAnimationFrame(() => requestAnimationFrame(sendHeight));
+})();
+</script>
 </body>
 </html>
